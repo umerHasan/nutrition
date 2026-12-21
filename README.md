@@ -2,21 +2,29 @@
 
 **Explore a nutrient, find foods you enjoy, then see what changes in your week.**
 
-Product and implementation plan · December 2026 · M1 implemented
+Product and implementation plan · December 2026 · M2 atlas preview
 
 The first release is a mobile-first, offline-capable web app for learning and planning. It ships its own searchable reference and calculation data. No account, API key, remote nutrition lookup or backend is required. Personal entries stay on the device. The long-term goal is comprehensive coverage with traceable evidence. Show actual coverage and gaps from day one.
 
 [Experience](#experience) · [Reference](#reference) · [Evidence](#evidence) · [Calculations](#calculations) · [Architecture](#architecture) · [Milestones](#milestones) · [Acceptance tests](#acceptance-tests)
 
 
-### Run M1 locally
+### Run Nourish locally
 
 Nourish is the working name. Use Node 24 and run `npm ci`, then `npm run dev`. For offline testing run `npm run build` and `npx vite preview`. Load once on localhost or HTTPS and allow the service worker to activate. Use the same origin to revisit saved entries. To make a portable copy after building, run `node tools/portable.mjs` and open `Nourish.html` in a browser. File storage varies by browser, so export a backup before moving or replacing the file.
 
 - Run `npm test` for catalog, calculation, backup and storage tests. Run `npx playwright install chromium` once, then `npm run e2e` after building. Set CHROME to use an existing Chromium executable.
-- The first slice lives under src. Domain math, persistence, reference text and UI are separate modules. Data revision sr-2018-v1 pins USDA SR Legacy April 2018. Run `python tools/import.py` from the root to regenerate foods.json. This requires network access or a local USDA zip path as an argument. IDs in the JSON refer to USDA food, portion and nutrient records. All six values are required for these twelve records. Never overwrite a released catalog version without a migration.
-- M1 checks cover six domain and storage tests plus four Chromium flows across desktop and emulated phone layouts. Real-device checks and independent nutrition review remain open. No personal targets, deficiency labels, treatment advice or toxicity thresholds are enabled.
-- Next up for M2 are structured section citations, reviewer metadata, a coverage matrix and expanding the six introductory guides. The remaining sections below describe the full roadmap.
+- The first slice lives under src. Domain math, persistence, reference text and UI are separate modules. Data revision sr-2018-v1 pins USDA SR Legacy April 2018. Run `python tools/import.py` from the root to regenerate foods.json. This requires network access or a local USDA zip path as an argument. IDs in the JSON refer to USDA food, portion and nutrient records. All 39 fields must be present for every food in this edition. The original six values, food IDs and portion definitions are unchanged and protected by a regression fixture. Never overwrite a released catalog version without a migration.
+- Current checks cover 12 domain, editorial and persistence tests and eight Chromium flows across desktop and emulated phone layouts. Real-device checks and qualified independent review remain open. Personal comparisons, deficiency labels, treatment advice and toxicity thresholds are disabled.
+
+### M2 atlas handoff
+
+The atlas has 50 guides, 39 tracked measures and 11 reference-only topics. Search by alternate name, health topic or food. Open Coverage to inspect the data behind each guide. The 12-food catalog remains small until M3. A zero for all 12 records (currently alcohol and caffeine) says nothing about exposure outside this catalog.
+
+1. **Review content.** In [articles.ts](src/articles.ts) maintain the summary, foods, low intake, excess and handling sections. Source labels describe the topic of the link. They are not quotations. Follow each link to check whether the named source supports the wording. Add a section override when a more specific reference is needed. All content is currently a draft. The global review record is intentionally empty. No qualified reviewer has approved the text. Automated validation checks structure, allowed source hosts and selected numerical fixtures. It cannot assess clinical validity.
+2. **Check intake references.** [Health Canada](https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables.html) publishes the US/Canada DRI tables. Save the three pages named by the reference links as vitamins, elements and macronutrients in a temporary directory. With Python 3 and beautifulsoup4 run `python tools/reference.py DIRECTORY`. Inspect the source hashes, column labels, units, age bands and footnotes in any diff before accepting changes. The 35 extracts use male then female bands 19–30, 31–50, 51–70 and 71+. They exclude pregnancy and lactation. Fat has a separate AMDR. Food and reference units can differ. The app never divides one by the other.
+3. **Check cooking estimates.** Compare [retention.ts](src/retention.ts) against [USDA Release 6, page 10](https://www.ars.usda.gov/ARSUserFiles/80400525/Data/retn/retn06.pdf#page=10), codes 3001, 3004, 3005, 3006 and 3015. These are generic greens factors. The interactive comparison uses separate raw and boiled USDA records. Factors never modify planner values.
+4. **Release gate.** Before clinical release obtain claim-level review, record the actual reviewer and date, add independently verified form-specific safety rules and their tests, and maintain a corrections log. The next engineering milestone is M3 food coverage and custom labels. Add missing-value handling before importing incomplete records. Keep the current backup fixture passing or introduce an explicit version migration.
 
 ## Experience
 
@@ -185,12 +193,12 @@ interface PersonalStore {
 
 ## Milestones
 
-M1 is implemented. M2 through M7 are pending. Implement in order. At each handoff update this table with status, commit, tests run, unresolved evidence gaps and the next task.
+M1 is implemented. M2 is available for editorial review. M3 through M7 are pending. Implement in order. At each handoff update this table with status, commit, tests run, unresolved evidence gaps and the next task.
 
 | ID | Deliverable | Exit check |
 | --- | --- | --- |
-| M1 ✓ | Working offline path from article to weekly report | Complete the first sprint below on desktop and phone |
-| M2 | Nutrient atlas and editorial tools | Cover the nutrient groups above, validate every citation and rule, show coverage and block unreviewed safety claims |
+| M1 ✓ · d029fed | Working offline path from article to weekly report | Complete the first sprint below on desktop and phone |
+| M2 · preview | Nutrient atlas and editorial tools | Cover the nutrient groups above, validate every citation and rule, show coverage and block unreviewed safety claims |
 | M3 | Food explorer and personal foods | Target 150 verified single-food records across groups, including regional staples. Search aliases, compare portions, save a custom label and restore it from export |
 | M4 | Full planner and insights | Implement recurring meals, plan versus actual, daily peaks, contribution breakdown, swaps, history, undo and incomplete-day handling |
 | M5 | Recipe builder and dish collection | Target 20 documented recipes including South Asian variants. Fork, scale, change preparation and verify batch and serving calculations |

@@ -29,6 +29,12 @@ spec = {
 foods = {int(r['fdc_id']):r['description'] for r in rows('food')}
 portions = {int(r['id']):r for r in rows('food_portion')}
 keys = dict(zip(['protein','carbs','fat','vitc','iron','magnesium'],[1003,1005,1004,1162,1089,1090]))
+keys.update(energy=1008,water=1051,fiber=1079,sugar=2000,saturated=1258,mono=1292,poly=1293,
+            epa=1278,dha=1272,a=1106,d=1114,e=1109,k=1185,b1=1165,b2=1166,b3=1167,b5=1170,
+            b6=1175,b9=1190,b12=1178,choline=1180,calcium=1087,phosphorus=1091,potassium=1092,
+            sodium=1093,zinc=1095,copper=1098,selenium=1103,manganese=1101,cholesterol=1253,
+            carotene=1107,caffeine=1057,alcohol=1018)
+nutrient_units = {int(r['id']):r['unit_name'].lower().replace('ug','µg') for r in rows('nutrient')}
 values = {(int(r['fdc_id']),int(r['nutrient_id'])):float(r['amount']) for r in rows('food_nutrient') if int(r['fdc_id']) in spec}
 data = []
 for food,(name,aliases,units) in spec.items():
@@ -42,4 +48,4 @@ for food,(name,aliases,units) in spec.items():
             measures.append(dict(pid=pid,label='whole kernel',grams=28.35,count=7))
     data.append(dict(id=food,name=name,aliases=aliases,description=foods[food],units=measures,
                      per100={key:values[food,n] for key,n in keys.items()}))
-Path('src/foods.json').write_text(json.dumps(dict(keys=keys,foods=data),ensure_ascii=False,indent=2)+'\n')
+Path('src/foods.json').write_text(json.dumps(dict(keys=keys,units={k:nutrient_units[v] for k,v in keys.items()},foods=data),ensure_ascii=False,indent=2)+'\n')

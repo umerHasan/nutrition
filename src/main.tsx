@@ -26,7 +26,15 @@ import {
   Minus,
   Scale,
 } from "lucide-react";
-import { articles, symbol } from "./articles.ts";
+import { Guide, Coverage, Filter } from "./Atlas.tsx";
+import {
+  articles,
+  symbol,
+  search,
+  topics,
+  tracked,
+  type Topic,
+} from "./articles.ts";
 import { Citrus } from "./Citrus.tsx";
 import { browserStore as store } from "./store.ts";
 import {
@@ -62,8 +70,14 @@ const icons = {
   iron: Droplets,
   magnesium: Atom,
 };
-function Icon({ k }: { k: Key }) {
-  const I = icons[k];
+function Icon({ k }: { k: Topic }) {
+  const I = icons[k as keyof typeof icons];
+  if (!I)
+    return (
+      <span className={"badge group" + articles[k].group.split(" ")[0]}>
+        {k.length <= 3 ? k.toUpperCase() : articles[k].name.slice(0, 2)}
+      </span>
+    );
   return (
     <span className={"badge " + k}>
       <I size={26} />
@@ -174,6 +188,7 @@ function SearchBox({
   );
 }
 function Editor({
+  focus,
   f,
   day,
   entry,
@@ -182,6 +197,7 @@ function Editor({
   back,
   error,
 }: {
+  focus?: Key;
   f: Food;
   day: string;
   entry?: Entry;
@@ -196,6 +212,10 @@ function Editor({
   const [meal, setMeal] = useState<Entry["meal"]>(entry?.meal ?? "Breakfast");
   const valid = Number(qty) > 0 && Number(qty) <= 1e7;
   const g = grams(f, unit, valid ? qty : 0);
+  const order = focus
+    ? [focus, ...nutrients.filter((k) => k !== focus)]
+    : nutrients;
+  const [more, setMore] = useState(false);
   const [basis, setBasis] = useState(false);
   return (
     <>
@@ -297,7 +317,7 @@ function Editor({
         </button>
       </div>
       <div className="values">
-        {nutrients.map((k) => (
+        {(more ? order : order.slice(0, 7)).map((k) => (
           <div key={k}>
             {articles[k].name}
             <b>
@@ -308,6 +328,13 @@ function Editor({
           </div>
         ))}
       </div>
+      <button
+        className="link"
+        onClick={() => setMore(!more)}
+        aria-expanded={more}
+      >
+        {more ? "Show less" : "All " + nutrients.length + " measures"}
+      </button>
       <details>
         <summary>Source & calculation</summary>
         <p>
@@ -370,7 +397,9 @@ function App() {
   const [q, setQ] = useState("");
   const [picker, setPicker] = useState(false);
   const [query, setQuery] = useState("");
-  const [article, read] = useState<Key>();
+  const [article, read] = useState<Topic>();
+  const [group, setGroup] = useState("");
+  const [reportGroup, setReportGroup] = useState("");
   const [food, pick] = useState<Food>();
   const [entry, edit] = useState<Entry>();
   const [backup, setBackup] = useState(false);
@@ -423,15 +452,9 @@ function App() {
     .filter((e) => e.day === day)
     .sort((a, b) => occasions.indexOf(a.meal) - occasions.indexOf(b.meal));
   const complete = plan.complete.includes(day);
-  const ks = nutrients.filter((k) =>
-    [articles[k].name, articles[k].tag, articles[k].group]
-      .join(" ")
-      .toLowerCase()
-      .includes(q.trim().toLowerCase()),
-  );
-  const a = article && articles[article];
+  const ks = search(q, group);
   const matches = findFood(q);
-  function show(k: Key) {
+  function show(k: Topic) {
     read(k);
   }
   return (
@@ -444,6 +467,7 @@ function App() {
               setPage("Explore");
               setQ("");
               setTab("Nutrients");
+              setGroup("");
             }}
           >
             <img src="./leaf.svg" width="38" alt="" />
@@ -509,22 +533,28 @@ function App() {
                     aria-pressed={tab === t}
                     onClick={() => {
                       setTab(t);
+                      setGroup("");
                       setQ("");
                     }}
                   >
                     {i ? <Apple /> : <Atom />}
                     {t}
-                    <small>{i ? 12 : 6}</small>
+                    <small>{i ? foods.length : topics.length}</small>
                   </button>
                 ))}
+                {tab === "Nutrients" && <Filter value={group} set={setGroup} />}
               </div>
+              {tab === "Nutrients" && <Coverage show={show} />}
               {(tab === "Nutrients" || q) && (
                 <div className="cards">
                   {ks.map((k) => (
                     <button key={k} className="card" onClick={() => show(k)}>
                       <Icon k={k} />
                       <span>
-                        <small>{articles[k].group}</small>
+                        <small>
+                          {articles[k].group}
+                          {!tracked(k) ? " · Guide" : ""}
+                        </small>
                         <strong>{articles[k].name}</strong>
                         <span>{articles[k].tag}</span>
                       </span>
@@ -537,7 +567,9 @@ function App() {
                 <FoodRows list={matches} pick={pick} />
               )}
               {q && !ks.length && !matches.length && tab === "Nutrients" && (
-                <p>No results. Try “iron” or “apple”.</p>
+                <p>
+                  No results in this group. Try All groups or search for “iron”.
+                </p>
               )}
             </section>
           </>
@@ -640,6 +672,7 @@ function App() {
               </section>
               <section>
                 <h3>Estimated intake</h3>
+                <Filter value={reportGroup} set={setReportGroup} />
                 <table>
                   <thead>
                     <tr>
@@ -650,25 +683,30 @@ function App() {
                     </tr>
                   </thead>
                   <tbody>
-                    {nutrients.map((k) => {
-                      const r = report(plan, days, k);
-                      return (
-                        <tr key={k}>
-                          <td>
-                            <button onClick={() => show(k)}>
-                              {articles[k].name} ({symbol(k)})
-                            </button>
-                          </td>
-                          <td>
-                            {selected.length || complete
-                              ? fmt(total(selected, k))
-                              : "—"}
-                          </td>
-                          <td>{fmt(r.sum)}</td>
-                          <td>{r.average ? fmt(r.average) : "—"}</td>
-                        </tr>
-                      );
-                    })}
+                    {nutrients
+                      .filter(
+                        (k) =>
+                          !reportGroup || articles[k].group === reportGroup,
+                      )
+                      .map((k) => {
+                        const r = report(plan, days, k);
+                        return (
+                          <tr key={k}>
+                            <td>
+                              <button onClick={() => show(k)}>
+                                {articles[k].name} ({symbol(k)})
+                              </button>
+                            </td>
+                            <td>
+                              {selected.length || complete
+                                ? fmt(total(selected, k))
+                                : "—"}
+                            </td>
+                            <td>{fmt(r.sum)}</td>
+                            <td>{r.average ? fmt(r.average) : "—"}</td>
+                          </tr>
+                        );
+                      })}
                   </tbody>
                 </table>
                 <p>
@@ -690,6 +728,7 @@ function App() {
         <Modal key={food?.id ?? "panel"} close={close}>
           {food ? (
             <Editor
+              focus={article && tracked(article) ? article : undefined}
               f={food}
               entry={entry}
               day={day}
@@ -719,27 +758,13 @@ function App() {
                 )
               }
             />
-          ) : article && a ? (
+          ) : article ? (
             <>
               <Icon k={article} />
-              <h2 id="title">{a.name}</h2>
-              <p>{a.body}</p>
-              <h3>At the table</h3>
-              <p>{a.tip}</p>
-              <details>
-                <summary>Health context & reference</summary>
-                <p>{a.context}</p>
-                <a target="_blank" rel="noreferrer" href={a.url}>
-                  {a.url.includes("ods.")
-                    ? "NIH Office of Dietary Supplements"
-                    : "MedlinePlus"}{" "}
-                  · {a.name} ↗
-                </a>
-                <p>Educational draft · Independent review pending.</p>
-              </details>
-              <h3>Food sources</h3>
-              <p>Ranked by the portion shown. Select a food to plan it.</p>
-              <FoodRows list={foods} pick={pick} k={article} />
+              <Guide id={article} />
+              {tracked(article) && foods.some((f) => f.per100[article] > 0) && (
+                <FoodRows list={foods} pick={pick} k={article} />
+              )}
             </>
           ) : picker ? (
             <>

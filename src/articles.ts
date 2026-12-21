@@ -1,79 +1,604 @@
-import type { Key } from "./domain.ts";
+import { keys, type Key } from "./domain.ts";
+import foodData from "./foods.json" with { type: "json" };
+import reference from "./reference.json" with { type: "json" };
+
 const med = "https://medlineplus.gov/";
-const ods = (n: string) =>
-  "https://ods.od.nih.gov/factsheets/" + n + "-HealthProfessional/";
-export const articles: Record<
-  Key,
-  {
-    name: string;
-    group: string;
-    tag: string;
-    body: string;
-    tip: string;
-    context: string;
-    url: string;
-  }
-> = {
-  protein: {
-    name: "Protein",
-    group: "Macronutrient",
-    tag: "Growth & tissue repair",
-    body: "Protein supplies amino acids. Your body uses them to build and repair tissues and make molecules such as enzymes. Some amino acids must come from food.",
-    tip: "Compare a cup of cooked lentils with one egg. The portions differ in size, so check the grams too. A variety of plant proteins across the day can provide essential amino acids.",
-    context:
-      "Getting too little protein can compromise tissue maintenance. People with kidney disease may need individualized guidance about protein intake.",
-    url: med + "ency/article/002467.htm",
-  },
-  carbs: {
-    name: "Carbohydrates",
-    group: "Macronutrient",
-    tag: "Energy & digestion",
-    body: "Sugars, starches and fiber are carbohydrates. Your body breaks down most sugars and starches into glucose. Fiber behaves differently and helps support digestion.",
-    tip: "Try rice and lentils in the same meal. This guide shows total carbohydrate, including fiber. It cannot tell you how much added sugar a food contains.",
-    context:
-      "A total alone says little about food quality. Whole fruits and legumes supply other nutrients alongside carbohydrate. Diabetes management needs more context than a weekly sum.",
-    url: med + "carbohydrates.html",
-  },
-  fat: {
-    name: "Fat",
-    group: "Macronutrient",
-    tag: "Energy & vitamin absorption",
-    body: "Fat supplies energy and essential fatty acids. It helps your body absorb vitamins A, D, E and K. Foods typically contain a mixture of different fats.",
-    tip: "Compare a few walnut halves with a cup of milk. The amounts represent total fat across all types. Walnuts are one source of unsaturated fats.",
-    context:
-      "Fat type matters for heart health. Replacing saturated fats with unsaturated fats can help reduce LDL cholesterol. Total fat alone cannot show that balance.",
-    url: med + "dietaryfats.html",
-  },
-  vitc: {
-    name: "Vitamin C",
-    group: "Vitamin",
-    tag: "Collagen & iron absorption",
-    body: "Vitamin C, also called ascorbic acid, helps your body make collagen, a structural protein in skin and other tissues. It also helps you absorb the nonheme iron in plant foods.",
-    tip: "Try an orange alongside lentils. Heat and prolonged storage can reduce vitamin C. Steaming can help limit losses. Compare raw and boiled spinach by weight, since a cooked cup packs in more leaves.",
-    context:
-      "Prolonged severe deficiency can cause scurvy. Extra vitamin C can leave through urine, but large doses can still cause diarrhea and stomach cramps.",
-    url: ods("VitaminC"),
-  },
-  iron: {
-    name: "Iron",
-    group: "Mineral",
-    tag: "Oxygen transport",
-    body: "Iron helps hemoglobin carry oxygen in your blood. Meat can supply heme iron. Lentils, leafy greens and fortified grains supply nonheme iron, which is absorbed differently.",
-    tip: "Pair a plant source with vitamin C at the same meal. The planner counts iron in the food. Absorption depends on your iron stores and what else you eat.",
-    context:
-      "Iron deficiency can cause anemia, but anemia has other causes too. Excess supplemental iron can cause serious poisoning, particularly in children. Keep iron products out of their reach.",
-    url: ods("Iron"),
-  },
-  magnesium: {
-    name: "Magnesium",
-    group: "Mineral",
-    tag: "Muscles & nerve function",
-    body: "Magnesium supports hundreds of enzyme reactions, including those involved in energy production and muscle and nerve function. Much of the body’s magnesium is stored in bone.",
-    tip: "Leafy greens, nuts and legumes are useful sources. Compare a few walnut halves with boiled spinach using the amounts you would eat.",
-    context:
-      "The kidneys regulate magnesium loss in urine. High supplemental doses may cause diarrhea. Impaired kidney function increases the risk of magnesium toxicity. Food and supplements have different safety guidance.",
-    url: ods("Magnesium"),
-  },
+const ods = (name: string) =>
+  "https://ods.od.nih.gov/factsheets/" + name + "-HealthProfessional/";
+const who = "https://www.who.int/news-room/fact-sheets/detail/healthy-diet";
+const fats = med + "dietaryfats.html",
+  carbs = med + "carbohydrates.html",
+  fish = ods("Omega3FattyAcids");
+export const retention =
+  "https://www.ars.usda.gov/ARSUserFiles/80400525/Data/retn/retn06.pdf";
+export const driUrl = (source: string) =>
+  "https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-" +
+  source +
+  ".html";
+export const groups = [
+  "Macronutrient",
+  "Vitamin",
+  "Mineral",
+  "Fatty acid",
+  "Other",
+] as const;
+export type Group = (typeof groups)[number];
+type Source = { url: string; section: string };
+function guide(
+  group: Group,
+  name: string,
+  tag: string,
+  source: string,
+  body: string,
+  foods: string,
+  low: string,
+  high: string,
+  handling: string,
+) {
+  const url = source.startsWith("https:") ? source : ods(source);
+  const cite = (section: string): Source => ({ url, section });
+  return {
+    group,
+    name,
+    tag,
+    url,
+    body,
+    foods,
+    low,
+    high,
+    handling,
+    sources: {
+      body: cite("Overview and function"),
+      foods: cite("Food sources"),
+      low: cite("Intake and health"),
+      high: cite("Health effects and safety"),
+      handling: cite("Forms and metabolism"),
+    },
+  };
+}
+const make =
+  (group: Group) =>
+  (...args: [string, string, string, string, string, string, string, string]) =>
+    guide(group, ...args);
+const macro = make("Macronutrient"),
+  v = make("Vitamin"),
+  m = make("Mineral"),
+  fa = make("Fatty acid"),
+  other = make("Other");
+export const articles = {
+  protein: macro(
+    "Protein",
+    "Growth & tissue repair",
+    med + "ency/article/002467.htm",
+    "Digestion breaks proteins into amino acids. Cells assemble them into muscles, enzymes and many other molecules. Nine amino acids must come from food.",
+    "Eggs, lentils, milk, poultry and fish. Tempeh and soybeans offer plant protein. Compare one egg with the portion of lentils you would actually eat.",
+    "Too little protein together with too little energy can lead to muscle loss and impaired growth.",
+    "More protein alone cannot build muscle. Kidney disease can change protein needs, so a general table may be unsuitable.",
+    "A variety of plant proteins over the day can supply the essential amino acids. The adult table uses grams per kilogram of body weight.",
+  ),
+  carbs: macro(
+    "Carbohydrates",
+    "Energy & digestion",
+    carbs,
+    "Sugars, starches and fiber are carbohydrate families. Digestion converts most sugars and starches to glucose, a fuel for cells.",
+    "Rice, roti, beans, milk and fruit. Barley and millet offer alternatives to refined grains.",
+    "Cutting out whole food groups can also cut fiber. Low intake alone cannot establish low blood glucose.",
+    "Large portions of quickly digested carbohydrates can raise blood glucose. Fiber and the rest of the meal matter for diabetes management.",
+    "The liver and muscles store glucose as glycogen. USDA total carbohydrate by difference includes fiber. The daily reference is for digestible carbohydrate.",
+  ),
+  fat: macro(
+    "Fat",
+    "Energy & vitamin absorption",
+    fats,
+    "Fat provides energy, essential fatty acids and helps absorb vitamins A, D, E and K.",
+    "Nuts, seeds, milk, oily fish and cooking oils. Avocado and tahini provide predominantly unsaturated fats.",
+    "Extremely restricted fat intake can make it harder to obtain essential fatty acids and fat-soluble vitamins.",
+    "The mix matters for cardiovascular health. Replacing saturated fat with unsaturated fat can lower LDL cholesterol.",
+    "Fat can be stored in adipose tissue. Total fat already includes its fatty acid components.",
+  ),
+  vitc: v(
+    "Vitamin C",
+    "Collagen & iron absorption",
+    "VitaminC",
+    "Ascorbic acid helps make collagen, a structural protein in skin and connective tissue. It also improves absorption of nonheme iron from plant foods.",
+    "Try orange with lentils. Guava, sweet peppers, broccoli, kiwi and less common acerola cherries also supply vitamin C.",
+    "Prolonged severe deficiency causes scurvy. Signs can include bleeding gums, easy bruising and poor wound healing.",
+    "Large oral doses can cause diarrhea or cramps. Increased iron absorption matters in hereditary hemochromatosis.",
+    "The gut absorbs a smaller fraction at high doses. Kidneys excrete excess in urine. Heat, storage and boiling can reduce the amount in food. Steaming can limit losses. People who smoke have higher requirements.",
+  ),
+  iron: m(
+    "Iron",
+    "Oxygen transport",
+    "Iron",
+    "Hemoglobin uses iron to carry oxygen. Myoglobin helps supply muscle. Meat supplies heme iron while plant foods supply nonheme iron.",
+    "Lentils, meat, fortified cereals and spinach. Oysters can be a concentrated source. Pair dal with a source of vitamin C.",
+    "Stores can decline before anemia appears. Loss of blood or poor absorption can contribute. Fatigue alone cannot establish deficiency.",
+    "Hereditary hemochromatosis promotes iron accumulation. Accidental iron supplement overdose can be fatal, especially in children. Seek urgent help for suspected ingestion.",
+    "Ferritin stores iron. The body controls uptake more readily than elimination. Phytate in grains and legumes can reduce nonheme absorption. Vegetarian needs can differ from the table.",
+  ),
+  magnesium: m(
+    "Magnesium",
+    "Muscles & nerve function",
+    "Magnesium",
+    "Magnesium assists enzymes involved in energy production, nerve signaling and muscle contraction.",
+    "Spinach, lentils, nuts and whole grains. Pumpkin seeds and chia are concentrated options.",
+    "Persistent intestinal losses or poor absorption can lower magnesium. Severe depletion may affect heart rhythm and muscle function.",
+    "Supplemental magnesium and magnesium-containing laxatives can cause diarrhea. Kidney impairment raises toxicity risk. The US upper limit applies to supplemental and medicinal sources.",
+    "Bone holds much of the body’s magnesium. Kidneys adjust urinary losses. On labels, distinguish elemental magnesium from the weight of its entire compound.",
+  ),
+  energy: other(
+    "Energy",
+    "Fuel & energy balance",
+    who,
+    "A kilocalorie measures the energy food supplies. Energy supports basic body functions as well as movement.",
+    "Oil, nuts and seeds supply much energy in a small weight. Produce with more water often supplies less per gram.",
+    "Sustained shortfalls can contribute to undernutrition and weight loss.",
+    "Consistently consuming more energy than is expended can promote weight gain. One day is a poor measure of long-term balance.",
+    "The planner uses USDA energy values directly. Individual requirements vary with age, body size and activity.",
+  ),
+  water: other(
+    "Water",
+    "Fluid balance",
+    med + "ency/article/002471.htm",
+    "Water carries substances through blood, supports temperature control and helps remove waste.",
+    "Drinking water, milk, soups and juicy fruits all contribute. Cucumber and watermelon supply water in solid food.",
+    "Sweating, vomiting or diarrhea can increase losses and lead to dehydration.",
+    "Extreme intake can dilute sodium in the blood. Heart or kidney conditions may require specific fluid guidance.",
+    "Water leaves in urine, sweat, breath and stool. Total water guidance includes beverages and food. The planner shows water mass only in items entered.",
+  ),
+  fiber: macro(
+    "Fiber",
+    "Gut health & fullness",
+    med + "ency/article/002470.htm",
+    "Dietary fiber is plant material that resists digestion in the small intestine. Some kinds form gels, while others add bulk to stool.",
+    "Beans, whole grains, fruit skins and vegetables. Oats and psyllium provide soluble fiber.",
+    "A low-fiber pattern can contribute to constipation. Some types of soluble fiber help lower blood cholesterol.",
+    "Increasing intake quickly may cause gas or bloating. Fluids help fiber move through the digestive tract.",
+    "The USDA field combines dietary fiber types. It cannot tell how much is soluble. Total fiber guidance also includes eligible functional fibers.",
+  ),
+  sugar: macro(
+    "Total sugars",
+    "Natural, added & free sugars",
+    who,
+    "Sugars include the lactose in milk and fructose in fruit. Free sugars include added sugars plus sugars in honey, syrups and fruit juices.",
+    "Compare whole fruit with fruit juice. Both contain sugars, but their structure and fiber content differ.",
+    "There is no requirement to add sugar to food. Total carbohydrate and added sugar are different measures.",
+    "Frequent exposure to free sugars promotes dental caries. High intake can also contribute to excess energy intake.",
+    "Total sugars are part of carbohydrate. This catalog cannot separate free or added sugars, so it cannot evaluate free-sugar guidance.",
+  ),
+  starch: macro(
+    "Starch",
+    "Chains of glucose",
+    carbs,
+    "Plants store glucose in chains called starch. Digestive enzymes can release glucose from many of these chains.",
+    "Rice, potatoes, maize, chickpeas and bread. Cassava is another starchy staple.",
+    "There is no separate starch deficiency diagnosis. Removing whole grains or pulses may remove fiber and other nutrients too.",
+    "Portion size affects the carbohydrate load of a meal. Diabetes management depends on more than starch content.",
+    "Starch is only one part of carbohydrate. Subtracting sugars alone from total carbohydrate would include fiber and could overstate starch.",
+  ),
+  amino: macro(
+    "Essential amino acids",
+    "Nine protein building blocks",
+    med + "ency/article/002222.htm",
+    "The nine indispensable amino acids are histidine, isoleucine, leucine, lysine, methionine, phenylalanine, threonine, tryptophan and valine.",
+    "Eggs, milk, fish and soy provide all nine. A varied day including grains and beans can supply complementary amino acid profiles.",
+    "An inadequate supply of an essential amino acid can limit the proteins the body can make.",
+    "A total protein number cannot establish the safety of isolated amino acid products. Supplement-specific safety is outside this guide.",
+    "Digestion releases amino acids. The body uses them for repair, growth and other functions. No supplement dose is inferred from food protein.",
+  ),
+  saturated: fa(
+    "Saturated fat",
+    "LDL cholesterol",
+    who,
+    "Saturated fatty acids have no carbon double bonds. The fat in most foods is a mixture.",
+    "Butter, ghee, fatty meat, full-fat dairy, palm and coconut oil.",
+    "No separate minimum is used here. Essential fatty acids belong to the polyunsaturated family.",
+    "Replacing saturated fat with unsaturated fats can reduce cardiovascular risk.",
+    "Changing the oil changes the types of fat in a meal. The planner counts this as a subset of fat.",
+  ),
+  mono: fa(
+    "Monounsaturated fat",
+    "One double bond",
+    fats,
+    "These fatty acids have a single double bond. Oleic acid is a familiar example.",
+    "Olive oil, peanuts, avocado and canola oil.",
+    "There is no separate low-intake diagnosis in this guide.",
+    "Replacing saturated fat can improve the blood lipid profile. Adding oil also adds energy.",
+    "A component of total fat. The USDA value combines multiple monounsaturated fatty acids.",
+  ),
+  poly: fa(
+    "Polyunsaturated fat",
+    "Omega families",
+    fats,
+    "This group contains fatty acids with multiple double bonds, including essential omega-3 and omega-6 fats.",
+    "Walnuts, sunflower seeds, soybean oil and oily fish.",
+    "Very low intake of essential fatty acids can affect skin health.",
+    "Unsaturated oils still supply energy. Whole-food amounts cannot establish supplement safety.",
+    "A total polyunsaturated fat figure cannot be used to calculate individual omega-3 amounts.",
+  ),
+  trans: fa(
+    "Trans fat",
+    "Processing & heart health",
+    who,
+    "A trans configuration changes the shape of an unsaturated fatty acid. Partial hydrogenation can generate trans fats.",
+    "Partially hydrogenated fats may occur in commercial baked and fried products. Small amounts also occur in ruminant foods.",
+    "No dietary requirement is established.",
+    "Industrial trans fat increases cardiovascular risk. WHO recommends eliminating industrially produced trans fat.",
+    "Look for partially hydrogenated oils on ingredient lists. Total fat cannot reveal trans fat content.",
+  ),
+  omega3: fa(
+    "Omega-3 · ALA",
+    "Essential plant fat",
+    fish,
+    "Alpha-linolenic acid is an essential omega-3. It is distinct from the longer-chain EPA and DHA.",
+    "Walnuts, ground flaxseed, chia, canola and soybean oil.",
+    "Severe essential fatty acid deficiency can cause scaly skin. This is uncommon in typical diets.",
+    "Food intake and concentrated fish-oil products have different safety considerations.",
+    "Conversion of ALA to EPA and DHA is limited. The table is for ALA alone.",
+  ),
+  omega6: fa(
+    "Omega-6 · LA",
+    "Essential linoleic acid",
+    fish,
+    "Linoleic acid is an essential omega-6 fatty acid. Humans need a dietary source.",
+    "Sunflower oil, soybean oil, seeds and nuts.",
+    "A very restricted fat supply can compromise essential fatty acid intake.",
+    "A single ratio of omega-6 to omega-3 cannot establish dietary safety.",
+    "Linoleic acid and ALA use some of the same enzymes. The daily value here is for linoleic acid.",
+  ),
+  epa: fa(
+    "EPA",
+    "Marine omega-3",
+    fish,
+    "Eicosapentaenoic acid is a long-chain omega-3 involved in making signaling molecules.",
+    "Sardines, salmon, herring, mackerel and certain algal oils.",
+    "There is no separate US daily EPA goal in this guide. Low EPA intake alone cannot establish deficiency.",
+    "High-dose omega-3 products warrant attention to medications and heart rhythm risk.",
+    "EPA and DHA are distinct. A fish oil capsule’s total oil weight does not give its EPA amount.",
+  ),
+  dha: fa(
+    "DHA",
+    "Retina & brain",
+    fish,
+    "Docosahexaenoic acid is concentrated in cell membranes in the retina and brain.",
+    "Oily fish and algae-derived oils. Some eggs are enriched with DHA.",
+    "There is no separate US daily DHA goal in this guide. ALA conversion cannot be assumed to meet a fixed DHA amount.",
+    "High-dose omega-3 trials in certain cardiac populations found increased atrial fibrillation risk. This is different from ordinary fish portions.",
+    "DHA amount is part of polyunsaturated fat. Check the product label for the amount per serving.",
+  ),
+  a: v(
+    "Vitamin A",
+    "Vision & cell development",
+    "VitaminA",
+    "The retina uses vitamin A for low-light vision. Retinol comes from preformed vitamin A. The body can also convert certain carotenoids into vitamin A.",
+    "Eggs and dairy provide preformed vitamin A. Carrots, pumpkin and greens supply carotenoids. Liver is unusually concentrated.",
+    "Deficiency can impair night vision and eventually damage the surface of the eye. Fat malabsorption can increase risk.",
+    "High preformed vitamin A intake can harm the liver and a developing fetus. The upper limit covers preformed vitamin A only.",
+    "Much is stored in the liver. Retinol activity equivalents (RAE) account for different conversion rates. The planner uses total RAE.",
+  ),
+  d: v(
+    "Vitamin D",
+    "Calcium absorption & bone",
+    "VitaminD",
+    "Vitamin D helps the intestine absorb calcium. Skin can also make vitamin D with ultraviolet exposure.",
+    "Oily fish, egg yolks and fortified milk. UV-exposed mushrooms can supply D2. Fortification varies by country.",
+    "Deficiency can cause rickets in children and osteomalacia in adults. Food records cannot show blood vitamin D status.",
+    "Excess supplementation can raise blood calcium and damage kidneys. Toxicity usually comes from excessive supplements.",
+    "The liver and kidneys help activate vitamin D. Food values combine D2 and D3. The reference assumes minimal sunlight exposure.",
+  ),
+  e: v(
+    "Vitamin E",
+    "Cell membrane protection",
+    "VitaminE",
+    "Alpha-tocopherol is the form used for human vitamin E requirements. It helps protect cell membranes against oxidation.",
+    "Sunflower seeds, almonds, vegetable oils and wheat germ oil.",
+    "Severe fat malabsorption can lead to deficiency with nerve and muscle problems.",
+    "Large supplemental doses can increase bleeding risk, especially alongside anticoagulant medicines.",
+    "The liver preferentially retains alpha-tocopherol. The planner reports that form. Other tocopherols cannot simply be added to it.",
+  ),
+  k: v(
+    "Vitamin K",
+    "Clotting proteins",
+    "VitaminK",
+    "Vitamin K activates proteins involved in normal blood clotting and bone metabolism.",
+    "Spinach, kale and vegetable oils supply K1. Fermented natto is rich in a form of K2.",
+    "Severe deficiency can cause bleeding. Newborns are especially vulnerable.",
+    "Abrupt changes in intake can alter warfarin’s effects. Consistency matters for people taking this medicine.",
+    "Fat helps absorption. Stores are relatively small and vitamin K is recycled. Food totals here cover phylloquinone (K1) only.",
+  ),
+  b1: v(
+    "Vitamin B1",
+    "Thiamin · energy metabolism",
+    "Thiamin",
+    "Thiamin, also called thiamine, helps enzymes release energy from nutrients. Nerves depend on these reactions.",
+    "Pork, lentils, whole grains, fortified cereals and sunflower seeds.",
+    "Severe deficiency can cause beriberi or Wernicke encephalopathy. Alcohol dependence increases risk.",
+    "There is no established US upper limit. Limited toxicity reports cannot establish an unlimited safe dose.",
+    "Stores are small. Excess leaves in urine. Heating and discarding cooking water can lower thiamin content.",
+  ),
+  b2: v(
+    "Vitamin B2",
+    "Riboflavin · cell function",
+    "Riboflavin",
+    "Riboflavin helps form the coenzymes FAD and FMN used to process food and support cell function.",
+    "Milk, yogurt, eggs, almonds, mushrooms and liver.",
+    "Deficiency can cause cracks at the corners of the mouth or a sore tongue. These signs have other causes.",
+    "No US upper limit has been set. Evidence for specific uses of large doses requires separate evaluation.",
+    "Light degrades riboflavin, which helps explain opaque milk containers. Extra riboflavin can color urine bright yellow.",
+  ),
+  b3: v(
+    "Vitamin B3",
+    "Niacin · cellular energy",
+    "Niacin",
+    "Niacin supports NAD and NADP, molecules that transfer energy and participate in DNA maintenance.",
+    "Chicken, fish, peanuts, enriched grains and liver. The body can also make niacin from tryptophan.",
+    "Severe deficiency causes pellagra, which can involve dermatitis, diarrhea and cognitive changes.",
+    "Nicotinic acid supplements can cause flushing. Large medicinal doses can damage the liver. The upper limit focuses on added or supplemental forms.",
+    "The daily table uses niacin equivalents (NE), incorporating tryptophan conversion. Food totals here count preformed niacin alone.",
+  ),
+  b5: v(
+    "Vitamin B5",
+    "Pantothenic acid · coenzyme A",
+    "PantothenicAcid",
+    "Pantothenic acid is part of coenzyme A, central to making and breaking down fatty acids.",
+    "Chicken, potatoes, eggs, shiitake mushrooms and sunflower seeds. Small amounts occur in many foods.",
+    "Isolated deficiency is rare. Severe depletion has been associated with burning feet and fatigue.",
+    "Very large supplemental doses may cause diarrhea. No US upper limit has been established.",
+    "Processing can reduce amounts in foods. Urinary losses reflect recent intake.",
+  ),
+  b6: v(
+    "Vitamin B6",
+    "Amino acid metabolism",
+    "VitaminB6",
+    "Vitamin B6 includes several forms such as pyridoxine. Its active coenzyme helps process amino acids and make neurotransmitters.",
+    "Chickpeas, chicken, fish, potatoes, bananas and fortified cereals.",
+    "Deficiency can contribute to anemia, dermatitis or confusion. Kidney disorders can increase risk.",
+    "Long-term excessive supplemental intake can injure sensory nerves. Check overlapping B-complex and multivitamin products.",
+    "Some plant forms are less available. The body converts several forms to active pyridoxal phosphate. Upper guidance varies across authorities.",
+  ),
+  b7: v(
+    "Vitamin B7",
+    "Biotin · metabolism",
+    "Biotin",
+    "Biotin helps enzymes process fats, glucose and amino acids.",
+    "Cooked eggs, nuts, salmon and liver.",
+    "True deficiency is rare. It can cause thinning hair and a rash. Hair loss alone does not identify a biotin problem.",
+    "High supplement intake can distort laboratory tests, including some troponin and thyroid tests. Share supplement use with the testing team.",
+    "Avidin in raw egg white binds biotin. Cooking denatures avidin and improves availability.",
+  ),
+  b9: v(
+    "Vitamin B9",
+    "Folate · DNA synthesis",
+    "Folate",
+    "Folate helps cells make DNA and divide. Folic acid is a form commonly used in supplements and fortified foods.",
+    "Lentils, spinach, asparagus, liver and fortified grains. Check the product and country for fortification.",
+    "Deficiency can cause megaloblastic anemia. Adequate folic acid around conception reduces the risk of neural tube defects.",
+    "High folic acid intake can correct anemia while B12-related nerve damage progresses. Upper guidance concerns synthetic forms from fortification or supplements.",
+    "Dietary folate equivalents (DFE) account for different absorption. The planner uses DFE and avoids adding folic acid a second time.",
+  ),
+  b12: v(
+    "Vitamin B12",
+    "Cobalamin · nerves & blood",
+    "VitaminB12",
+    "Cobalamin supports nerve insulation, DNA synthesis and healthy red blood cells.",
+    "Milk, eggs, meat, clams and fortified nutritional yeast. Unfortified plant foods are unreliable sources.",
+    "A vegan diet without fortified sources or supplements, pernicious anemia and impaired absorption can cause deficiency. Nerve problems can occur without anemia.",
+    "No US upper limit is established. Extra B12 has no established energy benefit for people already getting enough.",
+    "Stomach acid helps release food-bound B12. Intrinsic factor helps absorption. Stores may last years. Adults over 50 may have trouble releasing food-bound B12.",
+  ),
+  choline: v(
+    "Choline",
+    "Cell membranes & signaling",
+    "Choline",
+    "Choline is a vitamin-like essential nutrient used for cell membranes and the neurotransmitter acetylcholine.",
+    "Egg yolks, soybeans, milk, chicken, wheat germ and beef liver.",
+    "Severe depletion may lead to fatty liver or muscle injury. A low recorded day cannot establish either condition.",
+    "Very high intake can cause fishy body odor, sweating or low blood pressure.",
+    "The liver makes some choline. Dietary sources help meet remaining needs. Total choline combines several compounds.",
+  ),
+  calcium: m(
+    "Calcium",
+    "Bones, muscles & signaling",
+    "Calcium",
+    "Calcium builds bone and teeth and enables muscle contraction and nerve signals.",
+    "Milk, yogurt, calcium-set tofu and canned sardines with bones. Check fortified drink labels.",
+    "Chronically low intake can contribute to bone loss. Blood calcium is tightly regulated and may remain normal despite low intake.",
+    "Excess can contribute to high blood calcium. Some supplemental patterns are associated with kidney stones. Calcium can interfere with levothyroxine absorption.",
+    "Bone is a large reservoir. Vitamin D supports absorption. Oxalate in spinach binds calcium, so equal food amounts can deliver different absorbed amounts.",
+  ),
+  phosphorus: m(
+    "Phosphorus",
+    "Bones & ATP",
+    "Phosphorus",
+    "Phosphorus forms part of bone mineral, DNA, cell membranes and the energy carrier ATP.",
+    "Dairy, meat, fish, pulses, nuts and phosphate additives in some processed foods.",
+    "Dietary deficiency is unusual. Severe depletion can cause muscle weakness or bone problems.",
+    "Impaired kidney function can allow phosphate to build up and disturb bone and mineral balance.",
+    "Kidneys regulate phosphate. Phosphate additives are generally easier to absorb than phosphorus bound to phytate in seeds.",
+  ),
+  potassium: m(
+    "Potassium",
+    "Heart rhythm & fluid balance",
+    "Potassium",
+    "This electrolyte is concentrated inside cells. Its movement helps nerves and muscles generate electrical signals.",
+    "Potatoes, lentils, yogurt, bananas, dried apricots and tomato paste.",
+    "Vomiting, diarrhea or certain diuretics can lower blood potassium. Severe losses may disrupt heart rhythm.",
+    "Kidney impairment, some medicines and potassium-based salt substitutes can increase the risk of dangerously high blood potassium.",
+    "Kidneys regulate urinary losses. Blood concentration is different from food intake. A low food estimate alone cannot diagnose hypokalemia.",
+  ),
+  sodium: m(
+    "Sodium",
+    "Nerves & fluid balance",
+    who,
+    "Sodium is an electrolyte and a component of table salt. Food labels may list sodium or salt.",
+    "Salt, bread, cheese, pickles, stock cubes, soy sauce and packaged snacks.",
+    "An incomplete food log often misses cooking salt. A small logged amount cannot establish low blood sodium.",
+    "High habitual intake raises blood pressure and cardiovascular risk. The adequate intake value is distinct from chronic disease risk reduction guidance.",
+    "Count sodium from all ingredients. Salt contains both sodium and chloride. The weight of salt is larger than its sodium component.",
+  ),
+  chloride: m(
+    "Chloride",
+    "Fluid & acid balance",
+    med + "ency/article/002417.htm",
+    "Chloride is an electrolyte that helps balance body fluids and contributes to stomach acid.",
+    "Table salt, olives, tomatoes, celery and salted foods.",
+    "Prolonged vomiting or fluid losses can disturb chloride balance.",
+    "High chloride intake often accompanies high sodium intake from salty foods. Blood chloride also depends on fluid and kidney function.",
+    "Kidneys help regulate chloride. A sodium value alone does not identify the amount present as sodium chloride.",
+  ),
+  zinc: m(
+    "Zinc",
+    "Wound healing & immunity",
+    "Zinc",
+    "Zinc supports enzymes, cell division, taste and immune function.",
+    "Meat, dairy, beans and pumpkin seeds. Oysters can be especially rich.",
+    "Deficiency can impair growth, taste and wound healing. These signs are nonspecific.",
+    "High supplemental intake over time can interfere with copper absorption and lead to anemia or neurologic problems.",
+    "Phytate in grains and legumes can reduce absorption. Soaking or fermentation can improve availability in some preparations.",
+  ),
+  copper: m(
+    "Copper",
+    "Iron use & connective tissue",
+    "Copper",
+    "Copper-dependent enzymes help handle iron, form connective tissue and produce energy.",
+    "Cashews, seeds, whole grains, cocoa, shellfish and liver.",
+    "Deficiency can contribute to anemia and nerve problems. Prolonged excess zinc is a risk factor.",
+    "Excess can cause gastrointestinal symptoms or liver damage. Wilson disease impairs normal copper elimination.",
+    "Copper is mainly eliminated through bile. The planner uses milligrams while the reference table uses micrograms. One milligram equals 1,000 micrograms.",
+  ),
+  iodine: m(
+    "Iodine",
+    "Thyroid hormones",
+    "Iodine",
+    "The thyroid uses iodine to make hormones that regulate metabolism and support brain development.",
+    "Iodized salt, fish, milk and eggs. Seaweed can supply widely varying amounts. Specialty salts may lack iodine.",
+    "Long-term deficiency can enlarge the thyroid. Severe deficiency during pregnancy can impair development.",
+    "Excess iodine can also disturb thyroid function. Kelp products can deliver highly variable doses.",
+    "The thyroid stores iodine. Much of the remainder leaves in urine. A single meal cannot determine iodine status.",
+  ),
+  selenium: m(
+    "Selenium",
+    "Thyroid & antioxidant enzymes",
+    "Selenium",
+    "Selenoproteins support thyroid hormone metabolism and help defend cells against oxidative damage.",
+    "Fish, eggs, poultry and grains. Brazil nuts can be particularly concentrated and vary substantially.",
+    "Severe deficiency is associated with Keshan disease in certain low-selenium regions. Other factors also contribute.",
+    "Chronic excess can cause hair loss, brittle nails or garlic-like breath. Multiple concentrated sources can add up.",
+    "Soil affects plant selenium content. Urine is a major elimination route. A food average cannot predict each nut’s content.",
+  ),
+  manganese: m(
+    "Manganese",
+    "Enzymes & bone formation",
+    "Manganese",
+    "Manganese assists enzymes involved in metabolism, bone formation and antioxidant defense.",
+    "Whole grains, hazelnuts, tea, legumes and mussels.",
+    "Human deficiency is very rare. A recognizable dietary deficiency pattern is poorly defined.",
+    "Excess exposure can affect the nervous system. Occupational inhalation differs from ordinary food exposure.",
+    "The intestine absorbs only a fraction of food manganese. Most absorbed manganese is eliminated in bile. Liver disease can impair clearance.",
+  ),
+  molybdenum: m(
+    "Molybdenum",
+    "Sulfite processing",
+    "Molybdenum",
+    "A molybdenum-containing cofactor helps enzymes including sulfite oxidase process sulfur compounds.",
+    "Beans, black-eyed peas, whole grains and liver. Soil influences the amount in crops.",
+    "Dietary deficiency is exceptionally rare. An inherited cofactor disorder is a different medical condition.",
+    "Very high exposure has been associated with raised uric acid and gout-like symptoms. Evidence from ordinary diets is limited.",
+    "The kidneys help regulate levels through urinary excretion. Typical dietary exposure is difficult to estimate from incomplete tables.",
+  ),
+  fluoride: m(
+    "Fluoride",
+    "Tooth enamel",
+    "Fluoride",
+    "Fluoride supports remineralization of tooth enamel and helps prevent dental caries.",
+    "Water in some areas, beverages made with that water and brewed tea. Local water content matters.",
+    "Lower exposure can reduce protection against tooth decay. Fluoride has no classic deficiency disease.",
+    "Excess during tooth development can cause dental fluorosis. Very high chronic exposure can affect bones.",
+    "Some absorbed fluoride enters teeth and bone. The kidneys excrete much of the remainder. Dental products are outside the meal planner.",
+  ),
+  chromium: m(
+    "Chromium",
+    "Trace element under study",
+    "Chromium",
+    "Dietary chromium is trivalent. Its proposed role in insulin action and whether it is essential remain debated.",
+    "Whole grains, meats, grape juice and broccoli. Measurements vary with growing and processing conditions.",
+    "A clear deficiency syndrome in healthy populations has not been established. The US adequate intake reflects estimated intake.",
+    "No US upper limit is established. Supplement studies do not establish chromium as a substitute for diabetes treatment.",
+    "Little ingested chromium is absorbed. Urine is a major route of elimination. Industrial hexavalent chromium is a different exposure.",
+  ),
+  cholesterol: other(
+    "Cholesterol",
+    "Cell structure & hormones",
+    med + "cholesterol.html",
+    "The body uses cholesterol for cell membranes and hormones. The liver makes cholesterol too.",
+    "Egg yolks, meat, dairy and shellfish. Plant foods do not supply meaningful dietary cholesterol.",
+    "The body can synthesize cholesterol. A low dietary number cannot diagnose a deficiency.",
+    "High blood LDL contributes to plaque buildup. Dietary cholesterol and measured blood cholesterol are different quantities.",
+    "Blood levels depend on multiple factors including genetics and the overall dietary pattern. This planner cannot predict a blood test.",
+  ),
+  carotene: other(
+    "Beta-carotene",
+    "Provitamin A pigment",
+    "VitaminA",
+    "Beta-carotene is a pigment that the body can convert into vitamin A.",
+    "Carrots, sweet potato, pumpkin and leafy greens such as spinach.",
+    "There is no separate beta-carotene deficiency test in this guide. Vitamin A can come from several forms.",
+    "Large food amounts can discolor skin. High-dose beta-carotene supplements increased lung cancer risk in trials involving smokers.",
+    "Conversion varies. The vitamin A total already includes the provitamin contribution. Other carotenoids such as lycopene do not provide vitamin A.",
+  ),
+  caffeine: other(
+    "Caffeine",
+    "Alertness & sleep",
+    "https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much",
+    "Caffeine is a stimulant found in foods, drinks and some medicines.",
+    "Coffee, tea, chocolate, energy drinks and guarana. Strength and serving size matter.",
+    "Regular use followed by sudden reduction can trigger withdrawal headache. There is no nutritional requirement.",
+    "Excess can cause palpitations, anxiety and sleep disturbance. Concentrated powders carry particular risk.",
+    "Sensitivity and clearance vary. Pregnancy, medications and individual differences affect interpretation.",
+  ),
+  alcohol: other(
+    "Alcohol",
+    "Ethanol & cancer risk",
+    "https://www.cdc.gov/cancer/risk-factors/alcohol.html",
+    "Ethanol is the alcohol found in alcoholic beverages. It has no essential dietary role.",
+    "Beer, wine and spirits contain different concentrations. Serving size alone cannot determine ethanol content.",
+    "There is no deficiency from avoiding alcohol.",
+    "Alcohol increases the risk of several cancers including breast, liver and colorectal cancer. Risk generally increases with intake.",
+    "Metabolism produces acetaldehyde, which can damage DNA. This guide provides no recommended intake.",
+  ),
 };
-export const symbol = (key: Key) =>
-  articles[key].group === "Macronutrient" ? "g" : "mg";
+export type Topic = keyof typeof articles;
+export const topics = Object.keys(articles) as Topic[];
+export const tracked = (k: Topic): k is Key => Object.hasOwn(keys, k);
+export const daily = (k: Topic) =>
+  Object.hasOwn(reference, k)
+    ? reference[k as keyof typeof reference]
+    : undefined;
+export const symbol = (k: Key) =>
+  (({ a: "µg RAE", b9: "µg DFE", k: "µg K1" }) as Partial<Record<Key, string>>)[
+    k
+  ] ?? foodData.units[k];
+export const review = {
+  accessed: "2026-12-21",
+  status: "Educational draft",
+  reviewer: null,
+  reviewedAt: null,
+  personalComparisons: false,
+} as const;
+export const search = (q: string, group: string) =>
+  topics
+    .filter((k) => {
+      const a = articles[k];
+      return (
+        (!group || group === a.group) &&
+        [a.name, a.tag, a.group, a.body, a.foods, a.low, a.high, a.handling]
+          .join(" ")
+          .toLowerCase()
+          .includes(q.trim().toLowerCase())
+      );
+    })
+    .sort(
+      (x, y) =>
+        Number(articles[y].name.toLowerCase().includes(q.toLowerCase())) -
+        Number(articles[x].name.toLowerCase().includes(q.toLowerCase())),
+    );
