@@ -65,6 +65,23 @@ Maintain a public coverage matrix generated from the catalog. Track article, foo
 
 Every section needs supporting evidence or a specific gap statement. Do not infer safety from water solubility or assume a fixed percentage is excreted. Keep estimated intake separate from absorbed dose and body stores.
 
+### Everyday portions first
+
+Show nutrition for **one familiar unit with its estimated edible weight** by default in search, nutrient source lists, food details, comparisons, recipes and meal entry. Keep per 100 g as a secondary comparison and calculation basis. Let people enter exact grams directly.
+
+| Food | Default display | Other choices |
+| --- | --- | --- |
+| Raw apple with skin | 1 medium apple (≈182 g) | Small (≈149 g), large (≈223 g), half or multiple apples |
+| English walnut, shelled | 1 walnut half (≈2.03 g) | Whole kernel (2 halves), any count of halves |
+| Ground cinnamon | 1 level tsp (≈2.6 g) | ¼, ½ or multiple teaspoons, tablespoon |
+| Other foods | 1 egg, clove, slice, piece, cup or ladle as appropriate | Show grams for every supported measure and mL for defined volumes |
+
+Example anchors from USDA Standard Reference are apples 09003 (release 26), English walnuts 12155 (release 18, 28.35 g per 14 halves) and ground cinnamon 02010 (release 28). Verify against the pinned catalog release before publication. These weights are estimates, not recommended serving sizes.
+
+- Store a default portion ID per food variant. Each portion records singular and plural names, size, preparation, measure definition, source count, edible grams for that count, source reference and whether derived. Compute grams as quantity × source grams / source count. Round only for display.
+- Use level measuring teaspoons and tablespoons for spices, seeds, powders and condiments. Specify the volume standard and use weights specific to the ingredient and form, such as whole versus ground. Never assume a teaspoon weighs 5 g. Offer pinches, heaped spoons or household bowls only with a documented or user-calibrated weight.
+- Update grams and nutrient values together when quantity or size changes. Switching units preserves the amount. A weighed override applies to that entry unless saved as a personal portion. Keep shells, cores and other refuse out of edible weights. If no reliable conversion exists, request grams or let the user weigh and save a measure.
+
 ### Foods, dishes and supplements
 
 - **Single foods** have distinct records for variety, region, fortification and state, such as dry lentils versus boiled drained lentils. Include edible fraction, gram weights for sizes and household portions, per-100-g composition, provenance and data quality. Rank sources by normal serving as well as concentration. Offer common and uncommon examples for each nutrient where supported.
@@ -176,7 +193,7 @@ The numeric catalog goals are provisional. Only count records that pass validati
 ### First sprint
 
 1. Scaffold the workspace, strict TypeScript, formatting, unit tests and CI. Record stack decisions. Add schema validation and source fixtures before building charts.
-2. Build six representative articles for protein, carbohydrate, fat, vitamin C, iron and magnesium. Source 12 foods including a raw/cooked pair, a pulse, fruit, grain, dairy and an egg. Use synthetic rules only inside tests. Keep pending clinical comparisons disabled.
+2. Build six representative articles for protein, carbohydrate, fat, vitamin C, iron and magnesium. Source 12 foods with everyday portions and visible gram weights, including an apple, walnut halves, ground cinnamon, a raw/cooked pair, a pulse, fruit, grain, dairy and an egg. Use synthetic rules only inside tests. Keep pending clinical comparisons disabled.
 3. Implement food search, article links, portion selection, add/edit/remove, a seven-day planned view, daily totals and source drill-down. Implement the memory and localStorage adapters, export and restore.
 4. Demo adding a food from an article, changing a portion, verifying the new daily and weekly numbers, reloading offline, restoring an export and tracing the result back to source data.
 
@@ -184,6 +201,7 @@ The numeric catalog goals are provisional. Only count records that pass validati
 
 | Scenario | Expected outcome |
 | --- | --- |
+| Half a medium apple, 14 walnut halves and ¼ tsp ground cinnamon entered separately | Resolve to 91 g, 28.35 g and 0.65 g respectively. Nutrients match direct gram entry, even after switching units and reloading |
 | 150 g at 8 mg per 100 g, repeated on three days | 12 mg each time and 36 mg total. With three complete days and four blank days, show 12 mg per complete day and 3/7 coverage |
 | Seven complete days, one large supplement dose | Show the actual dose on its day and preserve the applicable daily flag even when the mean is low |
 | 300 mg food magnesium and 100 mg supplemental magnesium | 400 mg known total and 100 mg evaluated against the supplemental limit, assuming no other eligible sources |
