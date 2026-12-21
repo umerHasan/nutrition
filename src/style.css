@@ -838,3 +838,15 @@ main.reference {
 .weekTitle { font-size:clamp(24px,4vw,36px) }
 .chapter { margin:32px 0; padding-top:24px; border-top:1px solid var(--line); scroll-margin-top:8px }
 .reference .chapter h2 {font-size:clamp(21px,4vw,28px); padding:0}
+.supform label {display:grid;gap:6px;margin:16px 0}
+.supform :is(input,select){width:100%}
+.supform .recipefields label {margin:0}
+.supcard {color:inherit;text-decoration:none;display:block;line-height:1.55}
+.suppanel a,a.ingredient {color:#16533b}
+.suppanel .between {flex-wrap:wrap}
+.suppanel table {width:100%;table-layout:fixed;overflow-wrap:anywhere}
+.suppanel td,.suppanel th {padding:10px 2px}
+.suppanel p {line-height:1.55;font-size:.95rem}
+.warnings {padding:14px;margin-top:12px;background:#ffebcf;border-radius:14px;color:#733500;overflow-wrap:anywhere}
+a.primary {display:inline-block;text-decoration:none;border-radius:12px;padding:12px 16px;background:#175e43;color:white}
+@media(max-width:600px){.tabs button,.tabs:has(.filter) button{flex:1 1 42%}.suppanel table{font-size:13px}.suppanel{padding:12px}.suppanel .choice{flex-wrap:wrap}}

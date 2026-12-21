@@ -2,7 +2,7 @@
 
 **Explore a nutrient, find foods you enjoy, then see what changes in your week.**
 
-Product and implementation plan · December 2026 · M5 reference pages and recipes
+Product and implementation plan · December 2026 · M6 supplement tracking
 
 The first release is a mobile-first, offline-capable web app for learning and planning. It ships its own searchable reference and calculation data. No account, API key, remote nutrition lookup or backend is required. Personal entries stay on the device. The long-term goal is comprehensive coverage with traceable evidence. Show actual coverage and gaps from day one.
 
@@ -17,6 +17,14 @@ Nourish is the working name. Use Node 24 and run `npm ci`, then `npm run dev`. F
 - Run the source audit with `python tools/audit.py PATH_TO_USDA_ZIP` using the [USDA SR Legacy April 2018 CSV archive](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip). Regenerate both catalogs with `python tools/import.py PATH_TO_USDA_ZIP`. Omitting the path downloads the pinned archive for import. Source files stay outside the app.
 - Current checks cover 24 domain, editorial and persistence tests plus 20 browser flows across desktop and emulated phone layouts. The standalone build is also checked with networking disabled. Real-device checks and independent clinical review remain open.
 
+### M6 supplement tracking
+
+- Open **Explore → Supplements** for five NIH-linked introductions and personal labels. Select **New product** for a single nutrient or multivitamin. Use quantities per label serving, record the form and leave ambiguous amounts blank. Label editing creates a revision. Previous logs retain the original product.
+- Add a planned dose for one or more consecutive days. Use **Eaten** to log what you took on each date. These are independent reports. Select a dose in **My week** to edit or remove it. The food chart and the food completion checkbox concern meals. The supplement panel shows daily and weekly known sums. It never spreads a large dose across a week for upper-limit checks.
+- Calculations use 25 supported label components and Decimal arithmetic. Only entered ingredients count. Unrecorded products, medications, omitted ingredients and unsupported forms can leave estimates incomplete. Food contributions include recorded fortified foods where the catalog has nutrient values. The app cannot identify fortification separately.
+- The US adult daily upper-limit checks cover [magnesium](https://ods.od.nih.gov/factsheets/Magnesium-Consumer/) from supplements (medication sources are missing), [vitamin D](https://ods.od.nih.gov/factsheets/VitaminD-Consumer/) and [iron](https://ods.od.nih.gov/factsheets/Iron-Consumer/) from combined sources. See also [multivitamins](https://ods.od.nih.gov/factsheets/MVMS-Consumer/) and [B12](https://ods.od.nih.gov/factsheets/VitaminB12-Consumer/). Checked 21 December 2026. These indicators are educational. Interaction examples are selective. Independent review remains open.
+- Products and doses use optional version 3 backup fields. Restore with the updated build. Tests cover partial amounts, serving arithmetic, daily thresholds, product overlap, revisions, invalid imports, mobile and desktop flows.
+
 ### M5 reference pages and recipes
 
 - **Open a reference.** Each topic, food and dish has a full page. Try `#/nutrient/vitc`, `#/food/171688` or `#/dish/810001`. Hash routes work on static hosts and in the portable build. Back returns to the prior page. Private IDs are local to a saved collection.
@@ -24,7 +32,7 @@ Nourish is the working name. Use Node 24 and run `npm ci`, then `npm run dev`. F
 - **Check estimates.** The recipes in [dishes.json](src/dishes.json) are original examples with estimated yields. Ingredient weights come from catalog measures or personal labels. Weigh your own result for better gram estimates. Missing nutrient values in any ingredient leave that measure unknown. Only raw spinach with a selected method uses supported USDA greens factors. Other losses, oil left in the pan and moisture changes are unmodeled. Independent nutrition review is pending.
 - **Save and restore.** Recipe revisions use the existing label storage adapter. The planner keeps old IDs for earlier meals. Version 3 backups can include recipes. Import validates their links and totals. Use the updated app to restore backups containing recipes.
 - **Verify.** Implementation starts at b3220fc. Run the commands above. The recipe unit tests cover batch totals, retention, revisions and imports. Browser tests cover page history, reloads, recipe changes and weekly logging. Successful GitHub Actions runs provide a portable Nourish artifact.
-- **Next milestone.** M6 covers the supplement reference, forms, overlap checks and separate intake totals.
+
 
 ### M4 weekly planner
 
@@ -218,7 +226,7 @@ interface PersonalStore {
 
 ## Milestones
 
-M1 is implemented. M2 is available for editorial review. M3 through M5 are implemented. M6 and M7 are pending. Implement in order. At each handoff update this table with status, commit, tests run, unresolved evidence gaps and the next task.
+M1 is implemented. M2 is available for editorial review. M3 through M6 are implemented. M7 is pending. Implement in order. At each handoff update this table with status, commit, tests run, unresolved evidence gaps and the next task.
 
 | ID | Deliverable | Exit check |
 | --- | --- | --- |
@@ -227,7 +235,7 @@ M1 is implemented. M2 is available for editorial review. M3 through M5 are imple
 | M3 ✓ · 2b94736 | Food explorer and personal foods | 194 source records, 332 measures, comparison, personal labels and versioned restore. See M3 handoff above |
 | M4 ✓ | Weekly planner and insights | Recurring meals, plan versus actual, daily peaks, contribution breakdown, swaps, history, undo and incomplete-day handling. See M4 handoff above |
 | M5 ✓ | Recipe builder and dish collection | Target 20 documented recipes including South Asian variants. Fork, scale, change preparation and verify batch and serving calculations |
-| M6 | Supplement reference and logging | Enter a multivitamin and a single product. Detect overlap, handle unknown forms and show separate food and supplemental totals |
+| M6 ✓ | Supplement reference and logging | Enter a multivitamin and a single product. Detect overlap, handle unknown forms and show separate food and supplemental totals |
 | M7 | Public release review | Complete independent nutrition review, accessibility and offline checks, recovery drills, privacy review and catalog audit. Publish limitations and changelog |
 | Later | Expansion | Additional country standards, life stages, languages, shopping lists, native storage, optional backend sync and barcode lookup with provenance |
 

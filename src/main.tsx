@@ -1,3 +1,4 @@
+import {Shelf,Monograph,ProductPage,SupplementReport} from "./Supplements.tsx";
 import { Insights, Meals, WeekTools, SwapPreview } from "./Week.tsx";
 import {
   view,
@@ -591,10 +592,10 @@ function App() {
   const [error, setError] = useState("");
   const {path,context,go} = useRoute();
   const [kind,id,second] = path.split("/");
-  const detail = !["week","nutrients","foods","dishes"].includes(kind);
+  const detail = !["week","nutrients","foods","dishes","supplements"].includes(kind);
   const page = kind==="week" || context.mode ? "My week" : "Explore";
   const [lastTab, setTab] = useState("Nutrients");
-  const tab = kind==="foods" ? "Foods" : kind==="dishes" ? "Dishes" : "Nutrients";
+  const tab = kind==="supplements"?"Supplements":kind==="foods" ? "Foods" : kind==="dishes" ? "Dishes" : "Nutrients";
   useEffect(()=>{if(!detail && kind!=="week") setTab(tab)},[detail,kind,tab]);
   const [zero, askZero] = useState("");
   const [confirmation, confirmAction] = useState("");
@@ -658,9 +659,10 @@ function App() {
         ),
       );
   }, []);
+  const supplementPage=["product","revise","dose","guide"].includes(kind);
   function back() {
     if(history.state?.inside) history.back();
-    else go(kind==="recipe" || kind==="dish" ? "dishes" : kind==="food" || kind==="label" || kind==="compare" ? "foods" : picker ? "week" : "nutrients",{},true);
+    else go(supplementPage?"supplements":kind==="recipe" || kind==="dish" ? "dishes" : kind==="food" || kind==="label" || kind==="compare" ? "foods" : picker ? "week" : "nutrients",{},true);
   }
   async function save(
     next: Plan,
@@ -775,11 +777,11 @@ function App() {
                 <SearchBox
                   q={q}
                   set={setQ}
-                  placeholder={tab==="Dishes"?"Search dishes":"Search nutrients or foods"}
+                  placeholder={tab==="Supplements"?"Search supplements":tab==="Dishes"?"Search dishes":"Search nutrients or foods"}
                 />
               </div>
               <div className="tabs">
-                {["Nutrients", "Foods","Dishes"].map((t, i) => (
+                {["Nutrients", "Foods","Dishes","Supplements"].map((t, i) => (
                   <button
                     key={t}
                     aria-pressed={tab === t}
@@ -791,7 +793,7 @@ function App() {
                   >
                     {i ? <Apple /> : <Atom />}
                     {t}
-                    <small>{i===2 ? recipes.length : i ? available.length : topics.length}</small>
+                    <small>{i===3 ? null : i===2 ? recipes.length : i ? available.length : topics.length}</small>
                   </button>
                 ))}
                 {tab === "Nutrients" && <Filter value={group} set={setGroup} />}
@@ -815,7 +817,7 @@ function App() {
                   ))}
                 </div>
               )}
-              {tab==="Dishes" ? <>
+              {tab==="Supplements"?<Shelf plan={plan} q={q}/>:tab==="Dishes" ? <>
                 <div className="between"><h2>Recipe collection</h2><button className="primary" onClick={()=>go("recipe/new")}>New recipe</button></div>
                 <p>Browse by dish, adjust a batch or plan a serving. Finished weights are estimates.</p>
                 <FoodRows list={searchFoods(recipes,q)} pick={pick}/>
@@ -891,14 +893,15 @@ function App() {
                   <small>
                     {active.complete.includes(d)
                       ? "✓"
-                      : active.entries.some((e) => e.day === d)
+                      : plan.doses?.some(x=>x.day===d&&x.mode===mode)||active.entries.some((e) => e.day === d)
                         ? "•••"
                         : "–"}
                   </small>
                 </button>
               ))}
             </div>
-            <div className="split planner">
+            <SupplementReport day={day} mode={mode} plan={plan} save={save}/>
+<div className="split planner">
               <section className="mealpanel">
                 <h3>
                   {pretty(day, { weekday: "long" })} · {mode}
@@ -932,14 +935,14 @@ function App() {
                   Mark day complete
                 </label>
                 {zero===day+mode && !selected.length && <div className="batch">
-                  Mark this day complete with zero intake?
+                  Mark this day complete with zero food intake?
                   <button onClick={()=>{askZero("");save(toggleComplete(plan,mode,day))}}>Confirm zero intake</button>
                   <button onClick={()=>askZero("")}>Cancel</button>
                 </div>}
               </section>
               <Insights k={chart} select={setChart} plan={plan} day={day} mode={mode} go={setDay} />
               <section className="estimates">
-                <h3>{mode} intake</h3>
+                <h3>{mode} food intake</h3>
                 <Filter value={reportGroup} set={setReportGroup} />
                 {active.entries.some(
                   (e) =>
@@ -1013,11 +1016,13 @@ function App() {
         <main className="inside reference" key={path}>
           <div className="trail">
             <button aria-label="Back" onClick={back}><ChevronLeft/> Back</button>
-            <a href={article?"#/nutrients":food?.recipe || kind==="recipe"?"#/dishes":picker?"#/week":"#/foods"}>
-              {article?"Nutrient guide":food?.recipe || kind==="recipe"?"Dishes":picker?"My week":"Food library"}
+            <a href={supplementPage?"#/supplements":article?"#/nutrients":food?.recipe || kind==="recipe"?"#/dishes":picker?"#/week":"#/foods"}>
+              {supplementPage?"Supplements":article?"Nutrient guide":food?.recipe || kind==="recipe"?"Dishes":picker?"My week":"Food library"}
             </a>
           </div>
-          {!ready && !error ? <p>Loading…</p> : kind==="recipe" && (id==="new" || selectedRecord?.recipe) ? <>
+          {!ready && !error ? <p>Loading…</p> : kind==="guide"?<Monograph id={id}/>:supplementPage?<>
+ <ProductPage kind={kind} id={id} plan={plan} day={day} mode={mode} save={save} open={v=>{setQ("");go("product/"+v,{},true)}}/>
+ {error&&<p role="alert">{error}</p>}</>:kind==="recipe" && (id==="new" || selectedRecord?.recipe) ? <>
             <Builder base={selectedRecord} pantry={available} labels={plan.labels} submit={v=>{
               const next = updateLabel(plan,v,selectedRecord?.label?.archived ? undefined : selectedRecord?.label?.id);
               save(next).then(ok=>{if(ok){setTab("Dishes");setQ("");go("dish/"+next.labels[0].id,{},true)}});
@@ -1102,7 +1107,7 @@ function App() {
               <p>
                 {plan.entries.length} planned portions · {plan.eaten.length}{" "}
                 eaten portions · {plan.labels.filter((l) => !l.archived).length}{" "}
-                personal items
+                personal items · {plan.products?.length??0} product labels · {plan.doses?.length??0} doses
               </p>
               <p>
                 Saved only in this browser on this device. Anyone with access to
@@ -1162,8 +1167,8 @@ function App() {
                     onClick={() =>
                       save(
                         preview,
-                        preview.entries[0]?.day ?? preview.eaten[0]?.day ?? day,
-                        preview.entries.length ? "Planned" : "Eaten",
+                        preview.entries[0]?.day ?? preview.eaten[0]?.day ?? preview.doses?.[0]?.day ?? day,
+                        preview.entries.length ? "Planned" : preview.eaten.length?"Eaten":preview.doses?.[0]?.mode??"Planned",
                       )
                     }
                   >

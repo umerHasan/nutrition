@@ -1,3 +1,4 @@
+import {productSchema,doseSchema} from "./products.ts";
 import { Decimal } from "decimal.js";
 import { z } from "zod";
 import data from "./foods.json" with { type: "json" };
@@ -220,6 +221,8 @@ const additional = {
   skipped: [] as string[],
 };
 const v3 = current.extend({
+  products:z.array(productSchema).optional(),
+  doses:z.array(doseSchema).optional(),
   version: z.literal(3),
   entries: z.array(item),
   eaten: z.array(item),
@@ -246,6 +249,9 @@ export const planSchema = z
     const unique = (values: string[]) => new Set(values).size === values.length;
     const linked = p.eaten.flatMap((e) => (e.planId ? [e.planId] : []));
     return (
+      unique((p.products??[]).map(x=>x.id)) &&
+      unique((p.doses??[]).map(x=>x.id)) &&
+      (p.doses??[]).every(d=>p.products?.some(x=>x.id===d.product)) &&
       ids.size === p.labels.length &&
       p.labels.every(l => validRecipe(l, p.labels)) &&
       unique(all.map((e) => e.id)) &&
