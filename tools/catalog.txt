@@ -1,0 +1,182 @@
+168165|Fruit|Dark raisins|kishmish کشمش|82591:raisin 82587:cup_packed
+169910|Fruit|Mango|aam آم|85652:mango 85651:cup_pieces
+173044|Fruit|Guava|amrood امرود|91859:guava 91858:cup
+168191|Fruit|Medjool date|khajoor khajur کھجور|82634:pitted_date
+171726|Fruit|Deglet Noor date|khajoor کھجور|89265:pitted_date 89264:cup_chopped
+169926|Fruit|Papaya|papita پپیتا|85694:small_papaya 85695:large_papaya 85692:cup_pieces
+169134|Fruit|Pomegranate|anar انار|84310:pomegranate 84309:cup_arils
+174683|Fruit|Grapes|angoor انگور|94749:grape 94748:cup
+169928|Fruit|Peach|aru aaroo آڑو|85699:medium_peach 85698:small_peach 85700:large_peach
+171697|Fruit|Apricot|khubani خوبانی|89211:apricot
+169118|Fruit|Pear|nashpati ناشپاتی|84275:medium_pear 84274:small_pear 84276:large_pear
+167765|Fruit|Watermelon|tarbooz تربوز|81935:wedge 81933:cup_diced
+169092|Fruit|Cantaloupe|kharboza خربوزہ|84208:cup_cubes 84211:large_wedge
+169949|Fruit|Plum|aloo bukhara آلو بخارا|85735:plum
+171705|Fruit|Avocado||89226:avocado 89223:cup_cubes
+167746|Fruit|Lemon|lemon nimbu لیموں|81883:lemon 81885:wedge
+168155|Fruit|Lime|limu|82570:lime
+169124|Fruit|Pineapple|ananas انناس|84289:large_slice 84287:cup_chunks
+167762|Fruit|Strawberry||81925:medium_strawberry 81924:large_strawberry 81927:small_strawberry 81922:cup_whole
+171711|Fruit|Blueberries||89239:blueberry 89238:cup
+168153|Fruit|Green kiwi||82567:kiwi
+171719|Fruit|Sweet cherry||89256:cherry 89255:cup_pitted
+174665|Fruit|Dried fig|anjeer انجیر|94720:fig
+173021|Fruit|Fresh fig|anjeer انجیر|91821:medium_fig
+169105|Fruit|Mandarin|tangerine kinnow proxy|84249:medium_mandarin 84248:small_mandarin 84250:large_mandarin
+169913|Fruit|Mulberries|shahtoot شہتوت|85663:mulberry 85662:cup
+174687|Fruit|Jackfruit|kathal|94755:cup_pieces
+169941|Fruit|Persimmon|amlook|85724:persimmon
+167755|Fruit|Raspberries||81907:raspberry 81905:cup
+173946|Fruit|Blackberries||93521:cup
+169108|Fruit|Purple passion fruit||84256:passion_fruit
+170457|Vegetables|Tomato|tamatar ٹماٹر|86686:medium_tomato 86689:small_tomato 86685:large_tomato 86684:cherry_tomato 86682:cup_chopped
+168409|Vegetables|Cucumber|kheera کھیرا|83050:cucumber 83049:cup_slices
+170393|Vegetables|Carrot|gajar گاجر|86559:medium_carrot 86558:large_carrot 86555:cup_chopped
+170000|Vegetables|Onion|pyaz piyaz پیاز|85860:medium_onion 85862:small_onion 85858:large_onion 85855:cup_chopped 85857:tbsp_chopped
+169230|Vegetables|Garlic|lehsan لہسن|84480:clove 84479:tsp
+169231|Vegetables|Fresh ginger|adrak ادرک|84482:tsp 84484:slice
+170438|Vegetables|Boiled potato|aloo آلو|86649:potato 86648:cup
+168483|Vegetables|Baked sweet potato|shakarkandi شکر قندی|83170:medium_sweet_potato 83168:cup
+170420|Vegetables|Boiled peas|matar مٹر|86614:cup
+170379|Vegetables|Raw broccoli||86528:cup_chopped 86530:spear
+169967|Vegetables|Boiled broccoli||85772:cup_chopped 85774:medium_stalk
+169986|Vegetables|Cauliflower|phool gobi گوبھی|85819:floret 85818:cup_chopped 85821:medium_head
+169228|Vegetables|Eggplant|baingan aubergine بینگن|84476:eggplant 84474:cup_cubes
+169260|Vegetables|Okra|bhindi ladyfinger بھنڈی|84554:pod 84553:cup
+169232|Vegetables|Bottle gourd|lauki loki doodhi لوکی|84486:gourd 84485:cup_pieces
+168393|Vegetables|Bitter gourd|karela کریلا|83024:gourd 83023:cup_pieces
+168414|Vegetables|Ridged gourd|tori turai توری|83058:gourd 83057:cup_pieces
+169291|Vegetables|Zucchini||84610:medium_zucchini 84607:cup_chopped
+169975|Vegetables|Cabbage|band gobi بند گوبھی|85792:cup_shredded 85794:large_leaf
+169145|Vegetables|Beetroot|chukandar چقندر|84326:beet 84325:cup
+170465|Vegetables|Turnip|shaljam شلجم|86710:medium_turnip 86708:cup_cubes
+170427|Vegetables|Green bell pepper|shimla mirch شملہ مرچ|86627:medium_pepper 86623:cup_chopped
+170108|Vegetables|Red bell pepper|capsicum|86066:medium_pepper 86062:cup_chopped
+170497|Vegetables|Green chili|hari mirch ہری مرچ|86763:pepper 86764:cup_chopped
+169997|Vegetables|Fresh coriander|dhania dhaniya cilantro دھنیا|85845:sprig 85844:cup
+173475|Vegetables|Fresh mint|pudina podina پودینہ|92612:leaf 92613:tbsp
+169276|Vegetables|Radish|mooli مولی|84584:medium_radish 84582:cup_slices
+168448|Vegetables|Pumpkin|kaddu کدو|83112:cup_cubes
+169999|Vegetables|Boiled sweet corn|bhutta makai مکئی|85851:medium_ear 85853:cup_kernels
+169961|Vegetables|Green beans|phali|85759:bean 85758:cup_pieces
+169251|Vegetables|White mushrooms||84529:medium_mushroom 84527:cup_whole
+168421|Vegetables|Kale||83066:cup
+169988|Vegetables|Celery||85828:medium_stalk 85824:cup_chopped
+168389|Vegetables|Asparagus||83014:medium_spear 83012:cup
+169385|Vegetables|Fennel bulb||84767:bulb 84766:cup_sliced
+169246|Vegetables|Leek||84504:leek
+169256|Vegetables|Mustard greens|sarson saag ساگ|84547:cup_chopped
+169308|Vegetables|Taro|arvi arbi اروی|84632:cup_sliced
+173806|Nuts & seeds|Roasted peanuts|moongphali مونگ پھلی|93282:peanut 93280:cup
+170572|Nuts & seeds|Oil-roasted cashew|kaju کاجو|86883:cashew:18 86881:cup_whole
+170567|Nuts & seeds|Almond|badam بادام|86867:almond:23 86863:cup_whole
+170162|Nuts & seeds|Raw cashews|kaju کاجو|86155:oz
+170184|Nuts & seeds|Pistachio|pista پستہ|86194:kernel 86192:cup
+170569|Nuts & seeds|Brazil nut||86873:kernel 86872:cup_whole
+170581|Nuts & seeds|Hazelnut||86900:hazelnut 86898:cup_whole
+170182|Nuts & seeds|Pecan||86190:pecan_half:19 86189:cup_halves
+170591|Nuts & seeds|Pine nuts|chilgoza چلغوزہ|86917:pine_nut 86915:cup
+170169|Nuts & seeds|Coconut flesh|nariyal ناریل|86165:piece 86163:cup_shredded
+172430|Nuts & seeds|Raw peanuts|moongphali مونگ پھلی|90609:cup 90608:oz
+169414|Nuts & seeds|Flaxseed|alsi السی|84819:tsp_whole 84820:tsp_ground 84816:tbsp_whole 84818:tbsp_ground
+170554|Nuts & seeds|Chia seeds||86844:oz
+170150|Nuts & seeds|Sesame seeds|til تل|86136:tbsp 86135:cup
+170562|Nuts & seeds|Sunflower kernels|suraj mukhi|86856:cup
+170556|Nuts & seeds|Pumpkin kernels|kaddu seeds|86847:cup 86848:oz
+172470|Nuts & seeds|Unsalted peanut butter||90673:tbsp
+172231|Spices & pantry|Ground turmeric|haldi ہلدی|90123:tsp 90124:tbsp
+170926|Spices & pantry|Ground ginger|sonth سونٹھ|87550:tsp 87551:tbsp
+170931|Spices & pantry|Black pepper|kali mirch کالی مرچ|87560:tsp_ground 87561:tbsp_ground 87562:tsp_whole
+170932|Spices & pantry|Cayenne pepper|lal mirch لال مرچ|87564:tsp 87565:tbsp
+171325|Spices & pantry|Garlic powder||88439:tsp 88440:tbsp
+170923|Spices & pantry|Cumin seeds|zeera jeera زیرہ|87544:tsp 87545:tbsp
+170922|Spices & pantry|Coriander seeds|sabut dhania ثابت دھنیا|87542:tsp 87543:tbsp
+170919|Spices & pantry|Cardamom|elaichi الائچی|87536:tsp_ground 87537:tbsp_ground
+171321|Spices & pantry|Ground cloves|laung لونگ|88431:tsp 88432:tbsp
+170929|Spices & pantry|Ground mustard|rai|87556:tsp 87557:tbsp
+171324|Spices & pantry|Fenugreek seeds|methi dana میتھی دانہ|88437:tsp 88438:tbsp
+171323|Spices & pantry|Fennel seeds|saunf سونف|88435:tsp 88436:tbsp
+171329|Spices & pantry|Paprika||88447:tsp 88448:tbsp
+170917|Spices & pantry|Bay leaf|tez patta تیز پات|87532:tsp_crumbled 87533:tbsp_crumbled
+171328|Spices & pantry|Dried oregano||88445:tsp_leaves 88446:tsp_ground
+170938|Spices & pantry|Dried thyme||87578:tsp_leaves 87579:tbsp_leaves 87580:tsp_ground
+171326|Spices & pantry|Ground nutmeg|jaifal جائفل|88441:tsp 88442:tbsp
+173468|Spices & pantry|Table salt|namak نمک|92594:tsp 92595:tbsp
+169655|Spices & pantry|Granulated sugar|cheeni chini چینی|85287:tsp 85289:cube
+169640|Spices & pantry|Honey|shehad shahad شہد|85265:tbsp
+169593|Spices & pantry|Cocoa powder||85187:tbsp
+170273|Spices & pantry|Dark chocolate, 70–85%||86353:oz 86354:bar
+171413|Oils & fats|Olive oil|zaitoon زیتون|88669:tsp 88667:tbsp
+172336|Oils & fats|Canola oil||90376:tsp 90374:tbsp
+172337|Oils & fats|Mustard oil|sarson oil|90379:tsp 90377:tbsp
+171412|Oils & fats|Coconut oil||88666:tsp 88664:tbsp
+171016|Oils & fats|Sesame oil|til oil|87779:tsp 87777:tbsp
+171411|Oils & fats|Soybean oil||88663:tsp 88661:tbsp
+173410|Oils & fats|Salted butter|makhan مکھن|92457:tbsp 92456:pat
+173430|Oils & fats|Unsalted butter|makhan مکھن|92512:tbsp 92511:pat
+173412|Oils & fats|Butter oil|desi ghee proxy گھی|92464:tbsp
+168893|Grains & breads|Whole wheat flour|atta آٹا|83943:cup
+168894|Grains & breads|White flour|maida میدہ|83944:cup
+169697|Grains & breads|Whole cornmeal|makai ka atta|85369:cup
+169714|Grains & breads|White rice flour||85388:cup
+169715|Grains & breads|Semolina|suji sooji سوجی|85389:cup
+169704|Grains & breads|Cooked brown rice||85378:cup
+173905|Grains & breads|Oatmeal with water|oats daliya|93456:cup
+168871|Grains & breads|Cooked millet|bajra باجرہ|83921:cup
+168917|Grains & breads|Cooked quinoa||83990:cup
+170285|Grains & breads|Cooked pearl barley|jau جو|86368:cup
+170287|Grains & breads|Cooked bulgur|dalia دلیہ|86370:cup
+170686|Grains & breads|Cooked buckwheat||87082:cup
+169700|Grains & breads|Cooked couscous||85372:cup
+171844|Grains & breads|Plain chapati|roti chapatti روٹی چپاتی|89459:chapati
+174075|Grains & breads|Whole wheat chapati|roti روٹی|93743:chapati
+171845|Grains & breads|Plain naan|نان|89460:naan
+174077|Grains & breads|Whole wheat naan|نان|93745:naan
+172688|Grains & breads|Whole wheat bread|brown bread double roti|91108:slice
+174924|Grains & breads|White bread|double roti ڈبل روٹی|95169:slice
+172816|Grains & breads|White pita||91466:large_pita
+175036|Grains & breads|Corn tortilla||95472:tortilla
+173757|Pulses & soy|Boiled chickpeas|chana chole chanay چنے|93226:cup
+175194|Pulses & soy|Boiled red kidney beans|rajma laal lobia لال لوبیا|95822:cup
+173735|Pulses & soy|Boiled black beans||93200:cup
+173746|Pulses & soy|Boiled navy beans||93213:cup
+175200|Pulses & soy|Boiled pinto beans||95832:cup
+174257|Pulses & soy|Boiled mung beans|moong dal مونگ|94032:cup
+172426|Pulses & soy|Boiled moth beans|moth matki|90602:cup
+173759|Pulses & soy|Boiled black-eyed peas|lobia لوبیا|93229:cup
+172437|Pulses & soy|Boiled pigeon peas|arhar toor dal ارہر|90621:cup
+172475|Pulses & soy|Firm tofu||90683:cup 90684:block
+168411|Pulses & soy|Edamame||83053:cup
+174288|Pulses & soy|Chickpea flour|besan بیسن|94085:cup
+171287|Dairy & eggs|Raw egg|anda انڈا|88374:large_egg 88378:medium_egg
+172183|Dairy & eggs|Raw egg white|safedi|90043:large_egg_white
+172184|Dairy & eggs|Raw egg yolk|zardi|90045:large_egg_yolk
+173423|Dairy & eggs|Fried egg|anda انڈا|92497:large_egg
+170845|Dairy & eggs|Mozzarella||87383:slice 87381:cup_shredded
+172179|Dairy & eggs|Cottage cheese||90036:cup_small_curd
+171247|Dairy & eggs|Grated Parmesan||88262:tbsp
+171269|Dairy & eggs|Skim milk|doodh دودھ|88325:cup
+171267|Dairy & eggs|Reduced-fat milk, 2%|doodh دودھ|88320:cup
+171280|Dairy & eggs|Buffalo milk|bhains doodh بھینس|88354:cup
+170894|Dairy & eggs|Nonfat Greek yogurt|dahi دہی|87513:container
+170859|Dairy & eggs|Heavy cream|cream|87434:tbsp
+171477|Meat & seafood|Roast chicken breast|murghi مرغی|88819:breast 88817:cup_chopped
+172388|Meat & seafood|Roast chicken thigh|murghi مرغی|90512:thigh
+171061|Meat & seafood|Cooked chicken liver|kaleji کلیجی|87880:liver
+171793|Meat & seafood|Beef patty, 90% lean|qeema beef|89377:oz
+168627|Meat & seafood|Pan-fried beef liver|kaleji کلیجی|83450:slice
+175304|Meat & seafood|Roast goat|bakra gosht بکرے کا گوشت|95996:oz
+175168|Meat & seafood|Cooked Atlantic salmon|fish machli مچھلی|95789:fillet 95788:oz
+175177|Meat & seafood|Cooked tilapia|fish machli مچھلی|95804:fillet
+173709|Meat & seafood|Canned light tuna|fish machli مچھلی|93156:can 93154:oz
+175139|Meat & seafood|Canned sardines|fish machli مچھلی|95727:sardine 95725:can
+171956|Meat & seafood|Cooked Atlantic cod|fish machli مچھلی|89623:fillet
+175180|Meat & seafood|Cooked shrimp|prawns jhinga جھینگا|95807:oz
+170174|Drinks|Coconut water|nariyal pani ناریل پانی|86173:cup
+171890|Drinks|Black coffee||89520:cup 89518:fl_oz
+173227|Drinks|Black tea|chai چائے|92147:cup 92145:fl_oz
+171917|Drinks|Green tea|sabz chai سبز چائے|89558:cup 89559:fl_oz
+173647|Drinks|Tap water|pani پانی|93024:glass_(8_fl_oz) 93025:liter
+169098|Drinks|Orange juice|malta|84231:cup
+167747|Drinks|Lemon juice|nimbu|81889:lemon_yield 81887:cup
+170172|Drinks|Coconut milk|nariyal|86169:cup

@@ -1,8 +1,33 @@
 import { Decimal } from "decimal.js";
 import { z } from "zod";
 import data from "./foods.json" with { type: "json" };
-export const { foods, keys } = data;
-export type Food = (typeof foods)[number];
+import catalog from "./catalog.json" with { type: "json" };
+export const { keys } = data;
+export type Food = Omit<(typeof data.foods)[number], "per100"> & {
+  group?: string;
+  per100: Partial<Record<Key, number>>;
+  label?: Label;
+};
+export const foods: Food[] = [...data.foods, ...catalog];
+const baseGroups = [
+  "Fruit",
+  "Nuts & seeds",
+  "Spices & pantry",
+  "Fruit",
+  "Fruit",
+  "Dairy & eggs",
+  "Pulses & soy",
+  "Grains & breads",
+  "Dairy & eggs",
+  "Dairy & eggs",
+  "Vegetables",
+  "Vegetables",
+];
+export const foodGroup = (f: Food) =>
+  f.group ?? baseGroups[data.foods.findIndex((x) => x.id === f.id)];
+export const categories = [...new Set(foods.map(foodGroup))].sort();
+const builtins = new Map(foods.map((f) => [f.id, f]));
+
 export type Key = keyof typeof keys;
 export const nutrients = Object.keys(keys) as Key[];
 export const occasions = [
@@ -13,7 +38,67 @@ export const occasions = [
   "Drink",
   "Other",
 ] as const;
-export const foodFor = (id: number) => foods.find((f) => f.id === id)!;
+const text = z.string().trim().min(1).max(80);
+export const labelSchema = z.strictObject({
+  id: z.int().negative(),
+  name: text,
+  brand: z.string().trim().max(80),
+  source: z.string().trim().max(500),
+  date: z.iso.date(),
+  unit: text.refine((s) => !["g", "gram", "grams"].includes(s.toLowerCase())),
+  grams: z.number().min(0.001).max(100000),
+  basis: z.enum(["serving", "100g"]),
+  values: z
+    .partialRecord(z.enum(nutrients), z.number().min(0).max(1e9))
+    .refine((v) => Object.keys(v).length > 0),
+  archived: z.boolean(),
+});
+export type Label = z.infer<typeof labelSchema>;
+export function fromLabel(label: Label): Food {
+  const { id, name, brand, unit, grams, values, basis } = label;
+  return {
+    id,
+    name,
+    group: "My foods",
+    description: brand || "Personal food",
+    aliases: brand,
+    units: [{ pid: 0, label: unit, grams, count: 1 }],
+    label,
+    per100: Object.fromEntries(
+      Object.entries(values).map(([k, v]) => [
+        k,
+        basis === "100g" ? v : new Decimal(v!).mul(100).div(grams).toNumber(),
+      ]),
+    ),
+  };
+}
+export const foodFor = (id: number, labels: Label[] = []) =>
+  id < 0 ? fromLabel(labels.find((x) => x.id === id)!) : builtins.get(id)!;
+export function searchFoods(list: Food[], query: string, group = "") {
+  const q = query.trim().toLowerCase();
+  return list
+    .filter(
+      (f) =>
+        (!group || foodGroup(f) === group) &&
+        q
+          .split(/\s+/)
+          .every((t) =>
+            (f.name + " " + f.aliases + " " + f.description)
+              .toLowerCase()
+              .includes(t),
+          ),
+    )
+    .sort(
+      (a, b) =>
+        Number(b.name.toLowerCase().startsWith(q)) -
+        Number(a.name.toLowerCase().startsWith(q)),
+    );
+}
+export function sameSizeFamily(a: string, b: string) {
+  const base = (s: string) => s.replace(/^(small|large|medium) /, "");
+  return base(a) === base(b) && a !== b;
+}
+
 export const measures = (f: Food) => [
   ...f.units,
   { label: "g", grams: 1, count: 1, pid: 0 },
@@ -23,7 +108,11 @@ export function grams(f: Food, label: string, qty: Decimal.Value) {
   return new Decimal(qty).mul(m.grams).div(m.count);
 }
 export function amount(f: Food, key: Key, g: Decimal.Value) {
-  return new Decimal(g).mul(f.per100[key]).div(100);
+  const value = f.label ? f.label.values[key] : f.per100[key];
+  if (value === undefined) throw Error("No recorded value for " + key);
+  return new Decimal(value)
+    .mul(g)
+    .div(f.label?.basis === "serving" ? f.label.grams : 100);
 }
 export function fmt(value: Decimal.Value) {
   const n = new Decimal(value);
@@ -37,7 +126,33 @@ export function portion(label: string, q: number) {
     tbsp: "tbsp",
     g: "g",
   };
-  return fmt(q) + " " + (q === 1 ? label : (plural[label] ?? label + "s"));
+  const [head, ...rest] = label.split(" ");
+  const names: Record<string, string> = {
+    ...plural,
+    "pecan half": "pecan halves",
+    oz: "oz",
+    "fl oz": "fl oz",
+    strawberry: "strawberries",
+    blueberry: "blueberries",
+    cherry: "cherries",
+    mulberry: "mulberries",
+    raspberry: "raspberries",
+    potato: "potatoes",
+    tomato: "tomatoes",
+    peach: "peaches",
+    radish: "radishes",
+  };
+  const noun = label.split(" ").at(-1)!;
+  const many = /^(cup|tsp|tbsp) /.test(label)
+    ? [head === "cup" ? "cups" : head, ...rest].join(" ")
+    : Object.hasOwn(names, label)
+      ? names[label]
+      : Object.hasOwn(names, noun)
+        ? label.slice(0, -noun.length) + names[noun]
+        : label.endsWith("s")
+          ? label
+          : label + "s";
+  return fmt(q) + " " + (q === 1 ? label : many);
 }
 export function localDate(date = new Date()) {
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
@@ -57,54 +172,112 @@ const date = z.iso
   .date()
   .min(10)
   .refine((d) => d >= "1900-01-01" && d <= "9999-12-31");
-const entry = z
-  .strictObject({
-    id: z.uuid(),
-    food: z.int(),
-    day: date,
-    meal: z.enum(occasions),
-    unit: z.string(),
-    qty: z.number().positive().max(1e7),
-  })
-  .refine((e) => {
-    const f = foodFor(e.food);
-    return f && measures(f).some((m) => m.label === e.unit);
-  });
+const entry = z.strictObject({
+  id: z.uuid(),
+  food: z.int(),
+  day: date,
+  meal: z.enum(occasions),
+  unit: z.string(),
+  qty: z.number().positive().max(1e7),
+});
+const common = { entries: z.array(entry), complete: z.array(date) };
+const old = z.strictObject({
+  ...common,
+  version: z.literal(1),
+  catalog: z.literal("sr-2018-v1"),
+});
+const current = z.strictObject({
+  ...common,
+  version: z.literal(2),
+  catalog: z.literal("sr-2018-v2"),
+  labels: z.array(labelSchema),
+});
 export const planSchema = z
-  .strictObject({
-    version: z.literal(1),
-    catalog: z.literal("sr-2018-v1"),
-    entries: z.array(entry),
-    complete: z.array(date),
-  })
-  .refine(
-    (p) =>
+  .union([
+    current,
+    old.transform((p) => ({
+      ...p,
+      version: 2 as const,
+      catalog: "sr-2018-v2" as const,
+      labels: [] as Label[],
+    })),
+  ])
+  .refine((p) => {
+    const ids = new Map(p.labels.map((l) => [l.id, l]));
+    return (
+      ids.size === p.labels.length &&
       new Set(p.entries.map((e) => e.id)).size === p.entries.length &&
-      new Set(p.complete).size === p.complete.length,
-  );
+      new Set(p.complete).size === p.complete.length &&
+      p.entries.every((e) => {
+        if (e.food < 0) {
+          const l = ids.get(e.food);
+          return l && (e.unit === "g" || e.unit === l.unit);
+        }
+        const f = builtins.get(e.food);
+        return f && measures(f).some((m) => m.label === e.unit);
+      })
+    );
+  });
 export type Plan = z.infer<typeof planSchema>;
 export type Entry = z.infer<typeof entry>;
 export const empty: Plan = {
-  version: 1,
-  catalog: "sr-2018-v1",
+  version: 2,
+  catalog: "sr-2018-v2",
+  labels: [],
   entries: [],
   complete: [],
 };
-export const weight = (e: Entry) => grams(foodFor(e.food), e.unit, e.qty);
-export function total(entries: Entry[], key: Key) {
-  return entries.reduce(
-    (s, e) => s.add(amount(foodFor(e.food), key, weight(e))),
-    new Decimal(0),
-  );
+export function updateLabel(plan: Plan, input: Label, previous?: number) {
+  const id = plan.labels.reduce((min, l) => Math.min(min, l.id), 0) - 1;
+  const label = labelSchema.parse({ ...input, id, archived: false });
+  return planSchema.parse({
+    ...plan,
+    labels: [
+      label,
+      ...plan.labels.map((l) =>
+        l.id === previous ? { ...l, archived: true } : l,
+      ),
+    ],
+  });
+}
+export const weight = (e: Entry, labels: Label[] = []) =>
+  grams(foodFor(e.food, labels), e.unit, e.qty);
+export function subtotal(entries: Entry[], key: Key, labels: Label[] = []) {
+  let sum = new Decimal(0);
+  const missing = new Set<string>();
+  let known = 0;
+  for (const e of entries) {
+    const food = foodFor(e.food, labels);
+    if (food.per100[key] === undefined) {
+      missing.add(food.name);
+      continue;
+    }
+    sum = sum.add(amount(food, key, grams(food, e.unit, e.qty)));
+    known++;
+  }
+  return { sum, missing: [...missing], known };
+}
+export function total(entries: Entry[], key: Key, labels: Label[] = []) {
+  const result = subtotal(entries, key, labels);
+  if (result.missing.length) throw Error("Incomplete food data");
+  return result.sum;
+}
+export function displayTotal(r: ReturnType<typeof subtotal>) {
+  if (!r.known) return "—";
+  return fmt(r.sum) + (r.missing.length ? "*" : "");
 }
 export function report(p: Plan, days: string[], key: Key) {
   const entries = p.entries.filter((e) => days.includes(e.day));
   const done = days.filter((day) => p.complete.includes(day));
-  const average = done.length
-    ? total(
-        entries.filter((e) => done.includes(e.day)),
-        key,
-      ).div(done.length)
-    : null;
-  return { sum: total(entries, key), average, done: done.length };
+  const result = subtotal(entries, key, p.labels);
+  const completed = subtotal(
+    entries.filter((e) => done.includes(e.day)),
+    key,
+    p.labels,
+  );
+  const average =
+    done.length && !completed.missing.length
+      ? completed.sum.div(done.length)
+      : null;
+  return { ...result, average, done: done.length };
 }

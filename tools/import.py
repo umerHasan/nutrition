@@ -35,7 +35,32 @@ keys.update(energy=1008,water=1051,fiber=1079,sugar=2000,saturated=1258,mono=129
             sodium=1093,zinc=1095,copper=1098,selenium=1103,manganese=1101,cholesterol=1253,
             carotene=1107,caffeine=1057,alcohol=1018)
 nutrient_units = {int(r['id']):r['unit_name'].lower().replace('ug','µg') for r in rows('nutrient')}
-values = {(int(r['fdc_id']),int(r['nutrient_id'])):float(r['amount']) for r in rows('food_nutrient') if int(r['fdc_id']) in spec}
+extra = {}
+for line in Path('tools/catalog.txt').read_text().splitlines():
+    raw,group,name,aliases,measures=line.split('|')
+    fid=int(raw)
+    assert fid not in spec and fid not in extra
+    units=[]
+    for measure in measures.split():
+        pid,label,*derived=measure.split(':')
+        row=portions[int(pid)]
+        assert int(row['fdc_id'])==fid
+        if derived:
+            assert derived[0] in row['modifier'] and row['amount']=='1'
+        count=float(derived[0] if derived else row['amount'])
+        grams=float(row['gram_weight'])
+        assert count>0 and grams>0
+        units.append(dict(pid=int(pid),label=label.replace('_',' '),grams=grams,count=count))
+    # Non-USDA household conversions retain a link to the original record.
+    if fid==170554:
+        units.insert(0,dict(pid=0,label='tbsp',grams=28,count=2))
+    if fid in (170556,170562):
+        cup=units[0]
+        assert cup['label']=='cup' and cup['count']==1
+        units.insert(0,dict(pid=cup['pid'],label='tbsp',grams=cup['grams'],count=16))
+    extra[fid]=dict(id=fid,group=group,name=name,aliases=aliases,description=foods[fid],units=units)
+included=set(extra)|set(spec)
+values = {(int(r['fdc_id']),int(r['nutrient_id'])):float(r['amount']) for r in rows('food_nutrient') if int(r['fdc_id']) in included}
 data = []
 for food,(name,aliases,units) in spec.items():
     measures=[]
@@ -49,3 +74,10 @@ for food,(name,aliases,units) in spec.items():
     data.append(dict(id=food,name=name,aliases=aliases,description=foods[food],units=measures,
                      per100={key:values[food,n] for key,n in keys.items()}))
 Path('src/foods.json').write_text(json.dumps(dict(keys=keys,units={k:nutrient_units[v] for k,v in keys.items()},foods=data),ensure_ascii=False,indent=2)+'\n')
+
+for fid,record in extra.items():
+    record['per100']={k:values[fid,n] for k,n in keys.items() if (fid,n) in values}
+    assert all(k in record['per100'] for k in ('energy','protein','fat','carbs'))
+    assert len({m['label'] for m in record['units']})==len(record['units'])
+# Compact JSON, one food per line. Omission denotes unknown, never zero.
+Path('src/catalog.json').write_text('[\n'+',\n'.join(json.dumps(f,ensure_ascii=False,separators=(',',':')) for f in extra.values())+'\n]\n')

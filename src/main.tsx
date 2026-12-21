@@ -54,7 +54,13 @@ import {
   portion,
   weight,
   report,
-  total,
+  displayTotal,
+  subtotal,
+  fromLabel,
+  updateLabel,
+  searchFoods,
+  sameSizeFamily,
+  type Label,
   occasions,
   type Plan,
   type Food,
@@ -62,6 +68,8 @@ import {
   type Entry,
 } from "./domain.ts";
 import "./style.css";
+import "./library.css";
+import { Library, Compare, PersonalFood } from "./FoodLibrary.tsx";
 const icons = {
   protein: Beef,
   carbs: Wheat,
@@ -121,12 +129,6 @@ function Modal({
     </dialog>
   );
 }
-const findFood = (q: string) =>
-  foods.filter((f) =>
-    (f.name + " " + f.aliases + " " + f.description)
-      .toLowerCase()
-      .includes(q.trim().toLowerCase()),
-  );
 function FoodRows({
   list,
   pick,
@@ -138,7 +140,9 @@ function FoodRows({
 }) {
   const value = (f: Food) => amount(f, k!, grams(f, f.units[0].label, 1));
   const rows = k
-    ? list.filter((f) => value(f).gt(0)).sort((a, b) => value(b).cmp(value(a)))
+    ? list
+        .filter((f) => f.per100[k] !== undefined && value(f).gt(0))
+        .sort((a, b) => value(b).cmp(value(a)))
     : list;
   return (
     <div className="rows">
@@ -148,7 +152,10 @@ function FoodRows({
         return (
           <button className="row" key={f.id} onClick={() => pick(f)}>
             <span>
-              <strong>{f.name}</strong>
+              <strong>
+                {f.name}
+                {f.label ? " · personal" : ""}
+              </strong>
               <small>
                 {portion(label, 1)} · ≈{fmt(grams(f, label, 1))} g
               </small>
@@ -188,6 +195,9 @@ function SearchBox({
   );
 }
 function Editor({
+  initial,
+  manage,
+  archive,
   focus,
   f,
   day,
@@ -197,6 +207,9 @@ function Editor({
   back,
   error,
 }: {
+  initial?: { qty: string; unit: string };
+  manage: () => void;
+  archive: () => void;
   focus?: Key;
   f: Food;
   day: string;
@@ -206,8 +219,10 @@ function Editor({
   back?: () => void;
   error: string;
 }) {
-  const [qty, setQty] = useState(String(entry?.qty ?? 1));
-  const [unit, setUnit] = useState(entry?.unit ?? f.units[0].label);
+  const [qty, setQty] = useState(String(entry?.qty ?? initial?.qty ?? 1));
+  const [unit, setUnit] = useState(
+    entry?.unit ?? initial?.unit ?? f.units[0].label,
+  );
   const [date, setDate] = useState(entry?.day ?? day);
   const [meal, setMeal] = useState<Entry["meal"]>(entry?.meal ?? "Breakfast");
   const valid = Number(qty) > 0 && Number(qty) <= 1e7;
@@ -227,6 +242,20 @@ function Editor({
       )}
       <h2 id="title">{f.name}</h2>
       <p>{f.description}</p>
+      {f.label && !entry && (
+        <div className="inline-actions">
+          <button onClick={manage}>Edit food</button>
+          <button onClick={archive}>Archive food</button>
+        </div>
+      )}
+      {f.aliases.includes("proxy") && (
+        <p>USDA proxy. Local varieties and brands can differ.</p>
+      )}
+      {nutrients.some((k) => f.per100[k] === undefined) && (
+        <small>
+          Unreported values show as — and make those totals incomplete.
+        </small>
+      )}
       <div className="pair">
         <label>
           Quantity
@@ -260,10 +289,7 @@ function Editor({
             value={unit}
             onChange={(e) => {
               const label = e.target.value;
-              const resizing =
-                [171688, 173944, 169097].includes(f.id) &&
-                unit !== "g" &&
-                label !== "g";
+              const resizing = sameSizeFamily(label, unit);
               if (valid && !resizing)
                 setQty(
                   g
@@ -284,7 +310,7 @@ function Editor({
         {valid
           ? "≈ " + fmt(g) + " g edible weight"
           : "Enter a positive quantity up to 10 million."}{" "}
-        · Changing fruit size keeps the count. Unit conversions keep the weight.
+        · Changing size keeps the count. Unit conversions keep the weight.
       </p>
       <div className="pair">
         <label>
@@ -321,7 +347,7 @@ function Editor({
           <div key={k}>
             {articles[k].name}
             <b>
-              {!valid && !basis
+              {f.per100[k] === undefined || (!valid && !basis)
                 ? "—"
                 : fmt(amount(f, k, basis ? 100 : g)) + " " + symbol(k)}
             </b>
@@ -337,26 +363,62 @@ function Editor({
       </button>
       <details>
         <summary>Source & calculation</summary>
-        <p>
-          USDA FoodData Central · SR Legacy, April 2018. Estimated edible grams
-          × nutrient per 100 g ÷ 100. Values rounded for display. Actual
-          portions vary.
-        </p>
-        {f.units.map((m) => (
-          <small key={m.label}>
-            #{m.pid} · {portion(m.label, m.count)} ≈ {m.grams} g
-          </small>
-        ))}
-        <p>
-          {nutrients.map((k) => articles[k].name + " #" + keys[k]).join(" · ")}
-        </p>
-        <a
-          href={"https://fdc.nal.usda.gov/food-details/" + f.id + "/nutrients"}
-          target="_blank"
-          rel="noreferrer"
-        >
-          USDA record {f.id} ↗
-        </a>
+        {f.label ? (
+          <>
+            <p>
+              Personal label · {f.label.date} ·{" "}
+              {f.label.basis === "serving" ? "per serving" : "per 100 g"}
+            </p>
+            <p>{f.label.source || "No source provided"}</p>
+            <p>
+              One {f.label.unit} weighs {f.label.grams} g. Values scale with
+              edible weight.
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              USDA FoodData Central · SR Legacy, April 2018. Estimated edible
+              grams × nutrient per 100 g ÷ 100. Values rounded for display.
+              Actual portions vary.
+            </p>
+            {[170556, 170562].includes(f.id) && (
+              <small>
+                Tablespoons are estimated as 1/16 of the USDA cup weight.
+              </small>
+            )}
+            {f.units.map((m) => (
+              <small key={m.label}>
+                {m.pid === 0 ? (
+                  <a
+                    href="https://nutritionsource.hsph.harvard.edu/food-features/chia-seeds/"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Harvard Nutrition Source ↗
+                  </a>
+                ) : (
+                  "#" + m.pid
+                )}{" "}
+                · {portion(m.label, m.count)} ≈ {m.grams} g
+              </small>
+            ))}
+            <p>
+              {nutrients
+                .map((k) => articles[k].name + " #" + keys[k])
+                .join(" · ")}
+            </p>
+            <a
+              href={
+                "https://fdc.nal.usda.gov/food-details/" + f.id + "/nutrients"
+              }
+              target="_blank"
+              rel="noreferrer"
+            >
+              USDA record {f.id} ↗
+            </a>
+          </>
+        )}
       </details>
       {error && <p role="alert">{error}</p>}
       <div className="actions">
@@ -386,6 +448,26 @@ function Editor({
     </>
   );
 }
+function Missing({ plan, days }: { plan: Plan; days: string[] }) {
+  const rows = nutrients
+    .map((k) => ({ k, missing: report(plan, days, k).missing }))
+    .filter((r) => r.missing.length);
+  if (!rows.length) return null;
+  return (
+    <details>
+      <summary>Incomplete data · {rows.length} measures</summary>
+      <p>
+        * marks a known subtotal. A dash means no recorded amount or no usable
+        average. Averages are withheld if a complete day lacks this nutrient.
+      </p>
+      {rows.map((r) => (
+        <p key={r.k}>
+          <b>{articles[r.k].name}</b> · {r.missing.join(", ")}
+        </p>
+      ))}
+    </details>
+  );
+}
 function App() {
   const [snapshot, setSnapshot] =
     useState<Awaited<ReturnType<typeof store.load>>>(null);
@@ -400,12 +482,20 @@ function App() {
   const [article, read] = useState<Topic>();
   const [group, setGroup] = useState("");
   const [reportGroup, setReportGroup] = useState("");
+  const [custom, customize] = useState<Label | null | undefined>();
+  const [initial, setInitial] = useState<{ unit: string; qty: string }>();
+  const [compare, setCompare] = useState<Food[]>();
   const [food, pick] = useState<Food>();
   const [entry, edit] = useState<Entry>();
   const [backup, setBackup] = useState(false);
   const [preview, setPreview] = useState<Plan>();
   const [message, setMessage] = useState("");
   const plan = snapshot?.plan ?? empty;
+  const available = [
+    ...plan.labels.filter((l) => !l.archived).map(fromLabel),
+    ...foods,
+  ];
+  const findFood = (q: string) => searchFoods(available, q);
   useEffect(() => {
     store
       .load()
@@ -420,6 +510,9 @@ function App() {
       );
   }, []);
   function close() {
+    customize(undefined);
+    setCompare(undefined);
+    setInitial(undefined);
     pick(undefined);
     read(undefined);
     edit(undefined);
@@ -439,6 +532,7 @@ function App() {
         setDay(date);
         setPage("My week");
       }
+      return true;
     } catch (e) {
       setError(
         e instanceof Error && e.message.startsWith("Another tab")
@@ -539,13 +633,13 @@ function App() {
                   >
                     {i ? <Apple /> : <Atom />}
                     {t}
-                    <small>{i ? foods.length : topics.length}</small>
+                    <small>{i ? available.length : topics.length}</small>
                   </button>
                 ))}
                 {tab === "Nutrients" && <Filter value={group} set={setGroup} />}
               </div>
               {tab === "Nutrients" && <Coverage show={show} />}
-              {(tab === "Nutrients" || q) && (
+              {tab === "Nutrients" && (
                 <div className="cards">
                   {ks.map((k) => (
                     <button key={k} className="card" onClick={() => show(k)}>
@@ -563,8 +657,17 @@ function App() {
                   ))}
                 </div>
               )}
-              {(tab === "Foods" || (q && matches.length > 0)) && (
-                <FoodRows list={matches} pick={pick} />
+              {tab === "Foods" ? (
+                <Library
+                  list={available}
+                  query={q}
+                  pick={pick}
+                  compare={setCompare}
+                  create={() => customize(null)}
+                />
+              ) : (
+                q &&
+                matches.length > 0 && <FoodRows list={matches} pick={pick} />
               )}
               {q && !ks.length && !matches.length && tab === "Nutrients" && (
                 <p>
@@ -631,14 +734,15 @@ function App() {
                       key={e.id}
                       onClick={() => {
                         edit(e);
-                        pick(foodFor(e.food));
+                        pick(foodFor(e.food, plan.labels));
                       }}
                     >
                       <span>
                         <small>{e.meal}</small>
-                        <strong>{foodFor(e.food).name}</strong>
+                        <strong>{foodFor(e.food, plan.labels).name}</strong>
                         <small>
-                          {portion(e.unit, e.qty)} · {fmt(weight(e))} g
+                          {portion(e.unit, e.qty)} ·{" "}
+                          {fmt(weight(e, plan.labels))} g
                         </small>
                       </span>
                       <ChevronRight />
@@ -673,6 +777,18 @@ function App() {
               <section>
                 <h3>Estimated intake</h3>
                 <Filter value={reportGroup} set={setReportGroup} />
+                {plan.entries.some(
+                  (e) =>
+                    days.includes(e.day) &&
+                    nutrients.some(
+                      (k) =>
+                        foodFor(e.food, plan.labels).per100[k] === undefined,
+                    ),
+                ) && (
+                  <p>
+                    * Partial total · — unavailable. See incomplete data below.
+                  </p>
+                )}
                 <table>
                   <thead>
                     <tr>
@@ -699,10 +815,12 @@ function App() {
                             </td>
                             <td>
                               {selected.length || complete
-                                ? fmt(total(selected, k))
+                                ? displayTotal(
+                                    subtotal(selected, k, plan.labels),
+                                  )
                                 : "—"}
                             </td>
-                            <td>{fmt(r.sum)}</td>
+                            <td>{displayTotal(r)}</td>
                             <td>{r.average ? fmt(r.average) : "—"}</td>
                           </tr>
                         );
@@ -715,6 +833,7 @@ function App() {
                   {days.filter((d) => plan.complete.includes(d)).length}/7). Tap
                   a meal for the source and calculation.
                 </p>
+                <Missing plan={plan} days={days} />
               </section>
             </div>
           </>
@@ -724,15 +843,55 @@ function App() {
           independent review.
         </footer>
       </main>
-      {(food || article || picker || backup) && (
-        <Modal key={food?.id ?? "panel"} close={close}>
-          {food ? (
+      {(food ||
+        article ||
+        picker ||
+        backup ||
+        custom !== undefined ||
+        compare) && (
+        <Modal
+          key={custom !== undefined ? "form" : (food?.id ?? "panel")}
+          close={close}
+        >
+          {custom !== undefined ? (
+            <PersonalFood
+              error={error}
+              current={custom ?? undefined}
+              submit={(v) => {
+                const next = updateLabel(plan, v, custom?.id);
+                save(next).then((ok) => {
+                  if (ok) {
+                    setTab("Foods");
+                    setQ("");
+                    pick(fromLabel(next.labels[0]));
+                  }
+                });
+              }}
+            />
+          ) : food ? (
             <Editor
               focus={article && tracked(article) ? article : undefined}
+              initial={initial}
               f={food}
+              manage={() => customize(food.label)}
+              archive={() => {
+                if (
+                  confirm(
+                    "Archive this food? Existing meals will keep their values.",
+                  )
+                )
+                  save({
+                    ...plan,
+                    labels: plan.labels.map((l) =>
+                      l.id === food.id ? { ...l, archived: true } : l,
+                    ),
+                  });
+              }}
               entry={entry}
               day={day}
-              back={article || picker ? () => pick(undefined) : undefined}
+              back={
+                article || picker || compare ? () => pick(undefined) : undefined
+              }
               error={error}
               remove={() => {
                 if (confirm("Remove this entry?"))
@@ -758,13 +917,22 @@ function App() {
                 )
               }
             />
+          ) : compare ? (
+            <Compare
+              pair={compare}
+              pick={(f, unit, qty) => {
+                setInitial({ unit, qty });
+                pick(f);
+              }}
+            />
           ) : article ? (
             <>
               <Icon k={article} />
               <Guide id={article} />
-              {tracked(article) && foods.some((f) => f.per100[article] > 0) && (
-                <FoodRows list={foods} pick={pick} k={article} />
-              )}
+              {tracked(article) &&
+                available.some((f) => (f.per100[article] ?? 0) > 0) && (
+                  <FoodRows list={available} pick={pick} k={article} />
+                )}
             </>
           ) : picker ? (
             <>
@@ -823,7 +991,10 @@ function App() {
                   <p>
                     Replace your current {plan.entries.length} entries with{" "}
                     {preview.entries.length} entries and{" "}
-                    {preview.complete.length} complete days?
+                    {preview.complete.length} complete days? This also replaces
+                    your personal foods with{" "}
+                    {preview.labels.filter((l) => !l.archived).length} active
+                    foods in the backup.
                   </p>
                   <button
                     className="primary"

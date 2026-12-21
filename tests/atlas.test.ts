@@ -99,7 +99,7 @@ test("cooked spinach and raw spinach have separate USDA portion values", () => {
   assert.equal(amount(cooked, "vitc", 100).toNumber(), 9.8);
 });
 test("M1 food IDs, measures, amounts and backup entries stay compatible", () => {
-  const original = foods.map((f) => ({
+  const original = foods.slice(0, 12).map((f) => ({
     ...f,
     per100: Object.fromEntries(Object.entries(f.per100).slice(0, 6)),
   }));

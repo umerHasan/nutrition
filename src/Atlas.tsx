@@ -53,9 +53,9 @@ export function Coverage({ show }: { show: (k: Topic) => void }) {
         Coverage · {nutrients.length} of {topics.length} in planner
       </summary>
       <p>
-        Each tracked measure has a USDA value for all {foods.length} foods. A
-        dash means the data or a matching reference is unavailable. No personal
-        thresholds or alerts are active.
+        Food data shows how many of the {foods.length} USDA records include each
+        value. A dash means the data or a matching reference is unavailable. No
+        personal thresholds or alerts are active.
       </p>
       <p>
         {review.status} · All guides await independent review. Source check{" "}
@@ -76,7 +76,13 @@ export function Coverage({ show }: { show: (k: Topic) => void }) {
               <td>
                 <button onClick={() => show(k)}>{articles[k].name}</button>
               </td>
-              <td>{tracked(k) ? foods.length + "/" + foods.length : "—"}</td>
+              <td>
+                {tracked(k)
+                  ? foods.filter((f) => f.per100[k] !== undefined).length +
+                    "/" +
+                    foods.length
+                  : "—"}
+              </td>
               <td>{daily(k)?.type ?? "—"}</td>
               <td>
                 <a href={articles[k].url} target="_blank" rel="noreferrer">
@@ -328,7 +334,7 @@ export function Guide({ id }: { id: Topic }) {
         <>
           <h3>Food sources</h3>
           <p>
-            {foods.some((f) => f.per100[id] > 0)
+            {foods.some((f) => (f.per100[id] ?? 0) > 0)
               ? "Ranked by the portion shown. Select a food to plan it."
               : "No positive values among the current foods. The full diet may include other sources."}
           </p>

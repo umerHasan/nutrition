@@ -18,7 +18,10 @@ test("guide to plan, edit, offline reload, delete and restore", async ({
     ).toBe(true);
   await fits();
   await click("Explore vitamin C");
-  await page.locator("dialog .row").filter({ hasText: "Apple" }).click();
+  await page
+    .locator("dialog .row")
+    .filter({ hasText: /^Apple/ })
+    .click();
   await fits();
   await page.getByLabel("Measure", { exact: true }).selectOption("small apple");
   await expect(page.locator("dialog")).toContainText("149 g");
@@ -139,4 +142,79 @@ test("food and weekly totals use expanded USDA quantities", async ({
   await expect(
     page.locator("tr").filter({ hasText: "Energy" }).locator("td").nth(1),
   ).toHaveText("94.64");
+});
+
+test("compare local staples and select a food", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Foods 194/ }).click();
+  const search = page.getByRole("searchbox");
+  await search.fill("روٹی");
+  await page.getByLabel("Compare Plain chapati", { exact: true }).click();
+  await search.fill("chana");
+  await page.getByLabel("Compare Boiled chickpeas").click();
+  await page.getByRole("button", { name: "Compare (2/2)" }).click();
+  const panel = page.getByRole("dialog");
+  await expect(panel.getByText("68 g", { exact: true })).toBeVisible();
+  await panel.getByLabel("Plain chapati quantity").fill("2");
+  await expect(panel.getByText("136 g", { exact: true })).toBeVisible();
+  await panel.getByText("Per 100 g").click();
+  await expect(panel.getByText("100 g", { exact: true })).toHaveCount(2);
+  await expect(
+    panel.locator("tr").filter({ hasText: "Vitamin C" }).locator("td").nth(1),
+  ).toHaveText("—");
+  await panel.getByText("My portions").click();
+  await panel.getByText("Open food").first().click();
+  await expect(panel.getByLabel("Quantity", { exact: true })).toHaveValue("2");
+  await page.getByText("Add to week").click();
+  await expect(page.getByText(/Incomplete data/)).toBeVisible();
+});
+test("personal label, original portion history and backup restore", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  await page.getByRole("button", { name: /Foods 194/ }).click();
+  await btn("New food").click();
+  const panel = page.getByRole("dialog");
+  await panel.getByLabel("Food name").fill("My crackers");
+  await panel.getByLabel("One serving").fill("packet");
+  await panel.getByLabel("Serving weight (g)").fill("25");
+  await panel.getByLabel("Protein (g)").fill("5");
+  await panel.getByLabel("Sodium (mg)").fill("0");
+  await btn("Save food").click();
+  await btn("Add to week").click();
+  const protein = page
+    .locator("tr")
+    .filter({ hasText: "Protein" })
+    .locator("td")
+    .nth(1);
+  await expect(protein).toHaveText("5");
+  await btn("Explore").click();
+  await page.getByLabel("Food group").selectOption("My foods");
+  await page.locator(".openfood").first().click();
+  await btn("Edit food").click();
+  await panel.getByLabel("Protein (g)").fill("9");
+  await btn("Save food").click();
+  await expect(panel.getByText("9 g", { exact: true })).toBeVisible();
+  await btn("Close").click();
+  await btn("My data").click();
+  const down = page.waitForEvent("download");
+  await btn("Export backup").click();
+  const file = await (await down).path();
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await btn("My data").click();
+  await page.getByLabel("Backup file").setInputFiles(file);
+  await btn("Replace plan").click();
+  await expect(protein).toHaveText("5");
+  await btn("Add food").click();
+  await panel.getByRole("searchbox").fill("My crackers");
+  await panel.locator(".row").click();
+  await btn("Add to week").click();
+  await expect(protein).toHaveText("14");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
 });

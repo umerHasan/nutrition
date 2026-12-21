@@ -15,13 +15,19 @@ import { articles } from "../src/articles.ts";
 import { adapter, memory } from "../src/store.ts";
 const [apple, nut, spice] = foods;
 test("catalog integrity and unique sources", () => {
-  assert.equal(new Set(foods.map((f) => f.id)).size, 12);
+  assert.equal(new Set(foods.map((f) => f.id)).size, 194);
   for (const f of foods) {
     assert.ok(f.description && f.units.length);
-    for (const m of f.units) assert.ok(m.pid && m.grams > 0 && m.count > 0);
+    for (const m of f.units)
+      assert.ok(
+        (m.pid > 0 || (f.id === 170554 && m.label === "tbsp")) &&
+          m.grams > 0 &&
+          m.count > 0,
+      );
     for (const k of nutrients) {
       assert.ok(articles[k].url.startsWith("https://"));
-      assert.ok(Number.isFinite(f.per100[k]) && f.per100[k] >= 0);
+      if (f.per100[k] !== undefined)
+        assert.ok(Number.isFinite(f.per100[k]) && f.per100[k] >= 0);
     }
   }
 });
@@ -64,7 +70,7 @@ test("reject incompatible or corrupt backups", () => {
       planSchema.parse({ ...empty, entries: [{ ...e, ...x }] }),
     );
   assert.throws(() => planSchema.parse({ ...empty, entries: [e, e] }));
-  assert.throws(() => planSchema.parse({ ...empty, version: 2 }));
+  assert.throws(() => planSchema.parse({ ...empty, version: 3 }));
 });
 test("store round trip, conflicts and clear", async () => {
   const m = memory();
