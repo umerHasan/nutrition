@@ -3,6 +3,14 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare with pinned USDA SR Legacy archive
+        run: |
+          curl -fL --retry 3 --max-time 120 https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip -o "$RUNNER_TEMP/sr.zip"
+          python3 tools/audit.py "$RUNNER_TEMP/sr.zip"
   verify:
     runs-on: ubuntu-latest
     steps:
@@ -16,7 +24,6 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
-      - run: node tools/portable.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: Nourish

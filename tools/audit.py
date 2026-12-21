@@ -1,11 +1,18 @@
 """Independent comparison of the offline catalog against a USDA SR Legacy zip."""
 import csv
+import hashlib
 import io
 import json
 from pathlib import Path
 import sys
 from zipfile import ZipFile
 
+if not __debug__:
+    raise RuntimeError("Run audit with assertions enabled")
+digest = hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest()
+if digest != "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0":
+    raise ValueError("Archive differs from pinned SR Legacy release")
+print("Verified SR Legacy SHA256", digest)
 archive = ZipFile(sys.argv[1])
 
 def read(name):
