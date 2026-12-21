@@ -2,7 +2,7 @@
 
 **Explore a nutrient, find foods you enjoy, then see what changes in your week.**
 
-Product and implementation plan · December 2026 · M3 food explorer
+Product and implementation plan · December 2026 · M4 weekly planner
 
 The first release is a mobile-first, offline-capable web app for learning and planning. It ships its own searchable reference and calculation data. No account, API key, remote nutrition lookup or backend is required. Personal entries stay on the device. The long-term goal is comprehensive coverage with traceable evidence. Show actual coverage and gaps from day one.
 
@@ -15,7 +15,16 @@ Nourish is the working name. Use Node 24 and run `npm ci`, then `npm run dev`. F
 
 - Run `npm test` for catalog, calculation, backup and storage tests. Run `npx playwright install chromium` once, then `npm run e2e` after building. Set CHROME to use an existing Chromium executable.
 - Run the source audit with `python tools/audit.py PATH_TO_USDA_ZIP` using the [USDA SR Legacy April 2018 CSV archive](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip). Regenerate both catalogs with `python tools/import.py PATH_TO_USDA_ZIP`. Omitting the path downloads the pinned archive for import. Source files stay outside the app.
-- Current checks cover 17 domain, editorial and persistence tests plus 12 browser flows across desktop and emulated phone layouts. The standalone build is also checked with networking disabled. Real-device checks and independent clinical review remain open.
+- Current checks cover 24 domain, editorial and persistence tests plus 20 browser flows across desktop and emulated phone layouts. The standalone build is also checked with networking disabled. Real-device checks and independent clinical review remain open.
+
+### M4 weekly planner
+
+- **Plan and log.** Select My week, choose a date and add a portion to Planned or Eaten. Other allows a named occasion. Log eaten confirms the actual amount of a planned item, even when it differs from the plan. Edit eaten updates that record. Skipping preserves the original plan. Deleting a plan detaches its consumed entry without deleting the food log.
+- **Repeat and copy.** Repeat on a planned portion creates one entry per selected future date for up to 12 calendar weeks including the current week. A series has at most one entry per date. Edit or delete one or the remaining occurrences. Moving one entry detaches it from future repeats. Copy a meal, day or Monday-through-Sunday week to a date. Exact matches by date, occasion, food revision, quantity and unit are reused. Copies have no repeat or consumption links.
+- **Compare.** The chart pairs planned and eaten quantities for each of the 39 measures. Select a day to see its contributors, ranked by known amount. The peak is the largest recorded subtotal in the selected report. Incomplete logging can change the peak. A dash means no known amount and an asterisk indicates a partial total. A confirmed empty day counts as zero. Each report tracks completion separately. Editing a portion reopens the affected day in that report. No medical thresholds or supplement alerts are active.
+- **Change a meal.** Swap previews the difference for one portion before applying changes. History lists saved weeks. Undo and redo retain up to 20 changes in memory for this session. Reloading retains saved entries and clears the undo stack.
+- **Backup.** Version 3 reads version 1 and 2 entries as planned meals and keeps the existing catalog IDs. Prior logs are never inferred from plans. Backups include both reports, skipped IDs, personal labels, repeated occurrences and completion flags. Export via My data before changing devices or file locations.
+- **Next milestone.** M5 covers ingredient-based recipes, cooking yields, reusable regional dishes and immutable recipe versions. Preserve both reports, older backups and the missing-data indicators. Independent nutrition review is still open.
 
 ### M3 food explorer
 
@@ -24,7 +33,6 @@ Nourish is the working name. Use Node 24 and run `npm ci`, then `npm run dev`. F
 - **Incomplete data.** Of 7,566 possible cells across 39 measures, 7,313 have a source value. The other 253 are omitted across 41 foods. A dash represents an unavailable amount. An asterisk marks the known subtotal when some contributors lack data. The report lists the missing foods and withholds a nutrient average when any complete day lacks that nutrient. Measured or reported zero stays distinct.
 - **Source and calculation.** [The initial records](src/foods.json) preserve the original 12 definitions. [The new catalog](src/catalog.json) adds 182. Each row in [the selection file](tools/catalog.txt) gives the FDC ID, group, name, aliases and source portion IDs with readable unit labels and optional kernel counts. The importer verifies the archive checksum, maps nutrient IDs and keeps source denominators. Divide the source weight by its count before scaling by quantity. For pumpkin and sunflower kernels a tablespoon is estimated as 1/16 cup. For chia, the separate spoon conversion uses [Harvard Nutrition Source](https://nutritionsource.hsph.harvard.edu/food-features/chia-seeds/). Source records without a defensible single-piece conversion keep a supported weight or household unit instead.
 - **Persistence.** Version 2 accepts and migrates version 1 backups and stored plans in memory before the next successful save. Original IDs and portions stay unchanged. The adapter key remains stable. Export a backup before changing browser, site origin or file path. A new download may open in a separate storage area.
-- **Handoff.** M4 covers recurring meals, planned versus consumed amounts, daily contribution views, swaps, history and undo. Keep incomplete-data behavior for both reports. The atlas remains an educational draft with personal clinical comparisons disabled.
 
 ### M2 atlas handoff
 
@@ -202,14 +210,14 @@ interface PersonalStore {
 
 ## Milestones
 
-M1 is implemented. M2 is available for editorial review. M3 is implemented. M4 through M7 are pending. Implement in order. At each handoff update this table with status, commit, tests run, unresolved evidence gaps and the next task.
+M1 is implemented. M2 is available for editorial review. M3 and M4 are implemented. M5 through M7 are pending. Implement in order. At each handoff update this table with status, commit, tests run, unresolved evidence gaps and the next task.
 
 | ID | Deliverable | Exit check |
 | --- | --- | --- |
 | M1 ✓ · d029fed | Working offline path from article to weekly report | Complete the first sprint below on desktop and phone |
 | M2 · preview · 5e58790 | Nutrient atlas and editorial tools | Cover the nutrient groups above, validate every citation and rule, show coverage and block unreviewed safety claims |
-| M3 ✓ | Food explorer and personal foods | 194 source records, 332 measures, comparison, personal labels and versioned restore. See M3 handoff above |
-| M4 | Full planner and insights | Implement recurring meals, plan versus actual, daily peaks, contribution breakdown, swaps, history, undo and incomplete-day handling |
+| M3 ✓ · 2b94736 | Food explorer and personal foods | 194 source records, 332 measures, comparison, personal labels and versioned restore. See M3 handoff above |
+| M4 ✓ | Weekly planner and insights | Recurring meals, plan versus actual, daily peaks, contribution breakdown, swaps, history, undo and incomplete-day handling. See M4 handoff above |
 | M5 | Recipe builder and dish collection | Target 20 documented recipes including South Asian variants. Fork, scale, change preparation and verify batch and serving calculations |
 | M6 | Supplement reference and logging | Enter a multivitamin and a single product. Detect overlap, handle unknown forms and show separate food and supplemental totals |
 | M7 | Public release review | Complete independent nutrition review, accessibility and offline checks, recovery drills, privacy review and catalog audit. Publish limitations and changelog |

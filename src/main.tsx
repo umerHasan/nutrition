@@ -1,3 +1,12 @@
+import { Insights, Meals, WeekTools, SwapPreview } from "./Week.tsx";
+import {
+  view,
+  toggleComplete,
+  put,
+  removeItem,
+  futureOf,
+  type Mode,
+} from "./planner.ts";
 import { createRoot } from "react-dom/client";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import {
@@ -195,6 +204,10 @@ function SearchBox({
   );
 }
 function Editor({
+  plan,
+  mode,
+  logging,
+  swap,
   initial,
   manage,
   archive,
@@ -208,23 +221,38 @@ function Editor({
   error,
 }: {
   initial?: { qty: string; unit: string };
+  plan: Plan;
+  mode: Mode;
+  logging?: Entry;
+  swap?: Entry;
   manage: () => void;
   archive: () => void;
   focus?: Key;
   f: Food;
   day: string;
   entry?: Entry;
-  save: (e: Entry) => void;
-  remove: () => void;
+  save: (e: Entry, mode: Mode, future: boolean) => void;
+  remove: (future: boolean) => void;
   back?: () => void;
   error: string;
 }) {
-  const [qty, setQty] = useState(String(entry?.qty ?? initial?.qty ?? 1));
-  const [unit, setUnit] = useState(
-    entry?.unit ?? initial?.unit ?? f.units[0].label,
+  const [target, setTarget] = useState<Mode>(logging ? "Eaten" : mode);
+  const [future, setFuture] = useState(false);
+  const [occasion, setOccasion] = useState(
+    entry?.occasion ?? logging?.occasion ?? swap?.occasion ?? "",
   );
-  const [date, setDate] = useState(entry?.day ?? day);
-  const [meal, setMeal] = useState<Entry["meal"]>(entry?.meal ?? "Breakfast");
+  const [qty, setQty] = useState(
+    String(entry?.qty ?? logging?.qty ?? initial?.qty ?? 1),
+  );
+  const [unit, setUnit] = useState(
+    entry?.unit ?? logging?.unit ?? initial?.unit ?? f.units[0].label,
+  );
+  const [date, setDate] = useState(
+    entry?.day ?? logging?.day ?? swap?.day ?? day,
+  );
+  const [meal, setMeal] = useState<Entry["meal"]>(
+    entry?.meal ?? logging?.meal ?? swap?.meal ?? "Breakfast",
+  );
   const valid = Number(qty) > 0 && Number(qty) <= 1e7;
   const g = grams(f, unit, valid ? qty : 0);
   const order = focus
@@ -232,6 +260,22 @@ function Editor({
     : nutrients;
   const [more, setMore] = useState(false);
   const [basis, setBasis] = useState(false);
+  const original = entry ?? swap;
+  const series =
+    original?.series &&
+    date === original.day &&
+    futureOf(plan, original).length > 1;
+  const draft: Entry = {
+    id: original?.id ?? "",
+    food: f.id,
+    day: date,
+    meal,
+    qty: Number(qty),
+    unit,
+    occasion: meal === "Other" ? occasion.trim() || undefined : undefined,
+    planId: logging?.id ?? original?.planId,
+  };
+
   return (
     <>
       {back && (
@@ -242,7 +286,23 @@ function Editor({
       )}
       <h2 id="title">{f.name}</h2>
       <p>{f.description}</p>
-      {f.label && !entry && (
+      {logging && (
+        <p>Log the amount you ate. The planned portion stays unchanged.</p>
+      )}
+      {!original && !logging && (
+        <div className="choice">
+          {(["Planned", "Eaten"] as const).map((m) => (
+            <button
+              key={m}
+              aria-pressed={target === m}
+              onClick={() => setTarget(m)}
+            >
+              {m}
+            </button>
+          ))}
+        </div>
+      )}
+      {f.label && !entry && !logging && !swap && (
         <div className="inline-actions">
           <button onClick={manage}>Edit food</button>
           <button onClick={archive}>Archive food</button>
@@ -335,6 +395,33 @@ function Editor({
           </select>
         </label>
       </div>
+      {meal === "Other" && (
+        <label className="occasion">
+          Occasion
+          <input
+            maxLength={60}
+            placeholder="e.g. Afternoon tea"
+            value={occasion}
+            onChange={(e) => setOccasion(e.target.value)}
+          />
+        </label>
+      )}
+      {series && (
+        <label className="occasion">
+          Apply changes to
+          <select
+            value={future ? "future" : "one"}
+            onChange={(e) => setFuture(e.target.value === "future")}
+          >
+            <option value="one">This occurrence only</option>
+            <option value="future">This and following occurrences</option>
+          </select>
+        </label>
+      )}
+      {original?.series && date !== original.day && (
+        <p>Moving this item separates it from future repeats.</p>
+      )}
+      {swap && valid && <SwapPreview plan={plan} old={swap} draft={draft} />}
       <div className="between">
         <h3>{basis ? "Per 100 g" : "In this portion"}</h3>
         <button className="link" onClick={() => setBasis(!basis)}>
@@ -423,7 +510,11 @@ function Editor({
       {error && <p role="alert">{error}</p>}
       <div className="actions">
         {entry && (
-          <button aria-label="Remove entry" className="round" onClick={remove}>
+          <button
+            aria-label="Remove entry"
+            className="round"
+            onClick={() => remove(!!series && future)}
+          >
             <Trash2 />
           </button>
         )}
@@ -431,17 +522,20 @@ function Editor({
           className="primary"
           disabled={!valid || !date}
           onClick={() =>
-            save({
-              food: f.id,
-              day: date,
-              meal,
-              qty: Number(qty),
-              unit,
-              id: entry?.id ?? crypto.randomUUID(),
-            })
+            save(
+              { ...draft, id: original?.id ?? crypto.randomUUID() },
+              target,
+              !!series && future,
+            )
           }
         >
-          {entry ? "Save changes" : "Add to week"}
+          {swap
+            ? "Apply swap"
+            : entry
+              ? "Save changes"
+              : target === "Eaten"
+                ? "Save eaten"
+                : "Add to week"}
           <Check />
         </button>
       </div>
@@ -491,6 +585,15 @@ function App() {
   const [preview, setPreview] = useState<Plan>();
   const [message, setMessage] = useState("");
   const plan = snapshot?.plan ?? empty;
+  const [mode, setMode] = useState<Mode>("Planned");
+  const [logging, setLogging] = useState<Entry>();
+  const [swap, setSwap] = useState<Entry>();
+  const [editingMode, setEditingMode] = useState<Mode>();
+  type Checkpoint = { plan: Plan; day: string; mode: Mode };
+  const [undos, setUndos] = useState<Checkpoint[]>([]);
+  const [redos, setRedos] = useState<Checkpoint[]>([]);
+  const active = view(plan, mode);
+
   const available = [
     ...plan.labels.filter((l) => !l.archived).map(fromLabel),
     ...foods,
@@ -510,6 +613,9 @@ function App() {
       );
   }, []);
   function close() {
+    setLogging(undefined);
+    setSwap(undefined);
+    setEditingMode(undefined);
     customize(undefined);
     setCompare(undefined);
     setInitial(undefined);
@@ -521,10 +627,24 @@ function App() {
     setPreview(undefined);
     setQuery("");
   }
-  async function save(next: Plan, date?: string) {
+  async function save(
+    next: Plan,
+    date?: string,
+    target = mode,
+    direction: "edit" | "undo" | "redo" = "edit",
+  ) {
     if (!ready) return;
     try {
       const result = await store.commit(snapshot?.revision ?? null, next);
+      const point = { plan, day, mode };
+      if (direction === "undo") {
+        setUndos(undos.slice(0, -1));
+        setRedos([...redos, point]);
+      } else {
+        setUndos([...undos.slice(-19), point]);
+        setRedos(direction === "redo" ? redos.slice(0, -1) : []);
+      }
+      setMode(target);
       setSnapshot(result);
       setError("");
       close();
@@ -541,11 +661,15 @@ function App() {
       );
     }
   }
+  function travel(stack: Checkpoint[], dir: "undo" | "redo") {
+    const last = stack.at(-1);
+    if (last) save(last.plan, last.day, last.mode, dir);
+  }
   const days = week(day);
-  const selected = plan.entries
+  const selected = active.entries
     .filter((e) => e.day === day)
     .sort((a, b) => occasions.indexOf(a.meal) - occasions.indexOf(b.meal));
-  const complete = plan.complete.includes(day);
+  const complete = active.complete.includes(day);
   const ks = search(q, group);
   const matches = findFood(q);
   function show(k: Topic) {
@@ -685,6 +809,17 @@ function App() {
                 Add food
               </button>
             </div>
+            <WeekTools
+              key={snapshot?.revision ?? "empty"}
+              plan={plan}
+              day={day}
+              mode={mode}
+              go={setDay}
+              setMode={setMode}
+              save={save}
+              undo={undos.length ? () => travel(undos, "undo") : undefined}
+              redo={redos.length ? () => travel(redos, "redo") : undefined}
+            />
             <div className="between">
               <button
                 className="round"
@@ -715,42 +850,48 @@ function App() {
                   <small>{pretty(d, { weekday: "short" })}</small>
                   <strong>{+d.slice(-2)}</strong>
                   <small>
-                    {plan.complete.includes(d)
+                    {active.complete.includes(d)
                       ? "✓"
-                      : plan.entries.some((e) => e.day === d)
+                      : active.entries.some((e) => e.day === d)
                         ? "•••"
                         : "–"}
                   </small>
                 </button>
               ))}
             </div>
-            <div className="split">
-              <section>
-                <h3>{pretty(day, { weekday: "long" })}’s plan</h3>
-                <div className="rows">
-                  {selected.map((e) => (
-                    <button
-                      className="row"
-                      key={e.id}
-                      onClick={() => {
-                        edit(e);
-                        pick(foodFor(e.food, plan.labels));
-                      }}
-                    >
-                      <span>
-                        <small>{e.meal}</small>
-                        <strong>{foodFor(e.food, plan.labels).name}</strong>
-                        <small>
-                          {portion(e.unit, e.qty)} ·{" "}
-                          {fmt(weight(e, plan.labels))} g
-                        </small>
-                      </span>
-                      <ChevronRight />
-                    </button>
-                  ))}
-                </div>
+            <div className="split planner">
+              <section className="mealpanel">
+                <h3>
+                  {pretty(day, { weekday: "long" })} · {mode}
+                </h3>
+                <Meals
+                  key={snapshot?.revision + day + mode}
+                  mode={mode}
+                  selected={selected}
+                  plan={plan}
+                  save={save}
+                  edit={(e) => {
+                    edit(e);
+                    pick(foodFor(e.food, plan.labels));
+                  }}
+                  log={(e) => {
+                    if (e.planId) {
+                      edit(e);
+                      setEditingMode("Eaten");
+                    } else setLogging(e);
+                    pick(foodFor(e.food, plan.labels));
+                  }}
+                  swap={(e) => {
+                    setSwap(e);
+                    setPicker(true);
+                  }}
+                />
                 {!selected.length && (
-                  <p>No meals planned. Add a food to see its nutrients.</p>
+                  <p>
+                    {mode === "Planned"
+                      ? "No meals planned. Add a food to start."
+                      : "No food logged. Add food here or choose Log eaten on a planned meal."}
+                  </p>
                 )}
                 <label className="complete">
                   <input
@@ -763,21 +904,17 @@ function App() {
                         !confirm("Confirm a complete day with zero intake?")
                       )
                         return;
-                      save({
-                        ...plan,
-                        complete: complete
-                          ? plan.complete.filter((d) => d !== day)
-                          : [...plan.complete, day],
-                      });
+                      save(toggleComplete(plan, mode, day));
                     }}
                   />
                   Mark day complete
                 </label>
               </section>
-              <section>
-                <h3>Estimated intake</h3>
+              <Insights plan={plan} day={day} mode={mode} go={setDay} />
+              <section className="estimates">
+                <h3>{mode} intake</h3>
                 <Filter value={reportGroup} set={setReportGroup} />
-                {plan.entries.some(
+                {active.entries.some(
                   (e) =>
                     days.includes(e.day) &&
                     nutrients.some(
@@ -805,7 +942,7 @@ function App() {
                           !reportGroup || articles[k].group === reportGroup,
                       )
                       .map((k) => {
-                        const r = report(plan, days, k);
+                        const r = report(active, days, k);
                         return (
                           <tr key={k}>
                             <td>
@@ -814,11 +951,13 @@ function App() {
                               </button>
                             </td>
                             <td>
-                              {selected.length || complete
-                                ? displayTotal(
-                                    subtotal(selected, k, plan.labels),
-                                  )
-                                : "—"}
+                              {complete && !selected.length
+                                ? "0"
+                                : selected.length || complete
+                                  ? displayTotal(
+                                      subtotal(selected, k, plan.labels),
+                                    )
+                                  : "—"}
                             </td>
                             <td>{displayTotal(r)}</td>
                             <td>{r.average ? fmt(r.average) : "—"}</td>
@@ -828,12 +967,12 @@ function App() {
                   </tbody>
                 </table>
                 <p>
-                  Week totals include all planned portions. Averages use
-                  complete days only (
-                  {days.filter((d) => plan.complete.includes(d)).length}/7). Tap
-                  a meal for the source and calculation.
+                  Week totals include all {mode.toLowerCase()} portions.
+                  Averages use complete days only (
+                  {days.filter((d) => active.complete.includes(d)).length}/7).
+                  Tap a meal for the source and calculation.
                 </p>
-                <Missing plan={plan} days={days} />
+                <Missing plan={active} days={days} />
               </section>
             </div>
           </>
@@ -870,6 +1009,10 @@ function App() {
             />
           ) : food ? (
             <Editor
+              plan={plan}
+              mode={editingMode ?? (page === "Explore" ? "Planned" : mode)}
+              logging={logging}
+              swap={swap}
               focus={article && tracked(article) ? article : undefined}
               initial={initial}
               f={food}
@@ -893,28 +1036,19 @@ function App() {
                 article || picker || compare ? () => pick(undefined) : undefined
               }
               error={error}
-              remove={() => {
-                if (confirm("Remove this entry?"))
-                  save({
-                    ...plan,
-                    entries: plan.entries.filter((e) => e.id !== entry?.id),
-                    complete: plan.complete.filter((d) => d !== entry?.day),
-                  });
-              }}
-              save={(e) =>
-                save(
-                  {
-                    ...plan,
-                    entries: [
-                      ...plan.entries.filter((old) => old.id !== e.id),
-                      e,
-                    ],
-                    complete: plan.complete.filter(
-                      (d) => d !== e.day && d !== entry?.day,
-                    ),
-                  },
-                  e.day,
+              remove={(future) => {
+                if (
+                  entry &&
+                  confirm(
+                    future
+                      ? "Remove this and all following occurrences?"
+                      : "Remove this entry?",
+                  )
                 )
+                  save(removeItem(plan, editingMode ?? mode, entry, future));
+              }}
+              save={(e, target, future) =>
+                save(put(plan, target, e, future), e.day, target)
               }
             />
           ) : compare ? (
@@ -936,13 +1070,22 @@ function App() {
             </>
           ) : picker ? (
             <>
-              <h2 id="title">Add food</h2>
+              <h2 id="title">
+                {swap
+                  ? "Swap " + foodFor(swap.food, plan.labels).name
+                  : "Add food"}
+              </h2>
               <SearchBox q={query} set={setQuery} placeholder="Search foods" />
               <FoodRows list={findFood(query)} pick={pick} />
             </>
           ) : (
             <>
               <h2 id="title">My data</h2>
+              <p>
+                {plan.entries.length} planned portions · {plan.eaten.length}{" "}
+                eaten portions · {plan.labels.filter((l) => !l.archived).length}{" "}
+                personal foods
+              </p>
               <p>
                 Saved only in this browser on this device. Anyone with access to
                 this browser profile can read it. Clearing site data deletes
@@ -989,10 +1132,9 @@ function App() {
               {preview && (
                 <>
                   <p>
-                    Replace your current {plan.entries.length} entries with{" "}
-                    {preview.entries.length} entries and{" "}
-                    {preview.complete.length} complete days? This also replaces
-                    your personal foods with{" "}
+                    Replace your current records with {preview.entries.length}{" "}
+                    planned and {preview.eaten.length} eaten entries? This also
+                    replaces your personal foods with{" "}
                     {preview.labels.filter((l) => !l.archived).length} active
                     foods in the backup.
                   </p>
@@ -1000,7 +1142,11 @@ function App() {
                     className="primary"
                     disabled={!ready}
                     onClick={() =>
-                      save(preview, preview.entries[0]?.day ?? day)
+                      save(
+                        preview,
+                        preview.entries[0]?.day ?? preview.eaten[0]?.day ?? day,
+                        preview.entries.length ? "Planned" : "Eaten",
+                      )
                     }
                   >
                     <Upload />

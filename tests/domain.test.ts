@@ -70,7 +70,7 @@ test("reject incompatible or corrupt backups", () => {
       planSchema.parse({ ...empty, entries: [{ ...e, ...x }] }),
     );
   assert.throws(() => planSchema.parse({ ...empty, entries: [e, e] }));
-  assert.throws(() => planSchema.parse({ ...empty, version: 3 }));
+  assert.throws(() => planSchema.parse({ ...empty, version: 4 }));
 });
 test("store round trip, conflicts and clear", async () => {
   const m = memory();

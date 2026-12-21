@@ -192,23 +192,54 @@ const current = z.strictObject({
   catalog: z.literal("sr-2018-v2"),
   labels: z.array(labelSchema),
 });
+
+const item = entry.extend({
+  series: z.uuid().optional(),
+  planId: z.uuid().optional(),
+  occasion: z.string().trim().min(1).max(60).optional(),
+});
+const additional = {
+  eaten: [] as z.infer<typeof item>[],
+  eatenComplete: [] as string[],
+  skipped: [] as string[],
+};
+const v3 = current.extend({
+  version: z.literal(3),
+  entries: z.array(item),
+  eaten: z.array(item),
+  eatenComplete: z.array(date),
+  skipped: z.array(z.uuid()),
+});
 export const planSchema = z
   .union([
-    current,
+    v3,
+    current.transform((p) => ({ ...p, ...additional, version: 3 as const })),
     old.transform((p) => ({
       ...p,
-      version: 2 as const,
+      ...additional,
+      version: 3 as const,
       catalog: "sr-2018-v2" as const,
       labels: [] as Label[],
     })),
   ])
+  .pipe(v3)
   .refine((p) => {
     const ids = new Map(p.labels.map((l) => [l.id, l]));
+    const planned = new Set(p.entries.map((e) => e.id));
+    const all = [...p.entries, ...p.eaten];
+    const unique = (values: string[]) => new Set(values).size === values.length;
+    const linked = p.eaten.flatMap((e) => (e.planId ? [e.planId] : []));
     return (
       ids.size === p.labels.length &&
-      new Set(p.entries.map((e) => e.id)).size === p.entries.length &&
-      new Set(p.complete).size === p.complete.length &&
-      p.entries.every((e) => {
+      unique(all.map((e) => e.id)) &&
+      unique(p.complete) &&
+      unique(p.eatenComplete) &&
+      unique([...linked, ...p.skipped]) &&
+      [...linked, ...p.skipped].every((id) => planned.has(id)) &&
+      !p.entries.some((e) => e.planId) &&
+      !p.eaten.some((e) => e.series) &&
+      unique(p.entries.flatMap((e) => (e.series ? [e.series + e.day] : []))) &&
+      all.every((e) => {
         if (e.food < 0) {
           const l = ids.get(e.food);
           return l && (e.unit === "g" || e.unit === l.unit);
@@ -219,13 +250,14 @@ export const planSchema = z
     );
   });
 export type Plan = z.infer<typeof planSchema>;
-export type Entry = z.infer<typeof entry>;
+export type Entry = z.infer<typeof item>;
 export const empty: Plan = {
-  version: 2,
+  version: 3,
   catalog: "sr-2018-v2",
   labels: [],
   entries: [],
   complete: [],
+  ...additional,
 };
 export function updateLabel(plan: Plan, input: Label, previous?: number) {
   const id = plan.labels.reduce((min, l) => Math.min(min, l.id), 0) - 1;
@@ -262,7 +294,10 @@ export function total(entries: Entry[], key: Key, labels: Label[] = []) {
   if (result.missing.length) throw Error("Incomplete food data");
   return result.sum;
 }
-export function displayTotal(r: ReturnType<typeof subtotal>) {
+export function displayTotal(
+  r: ReturnType<typeof subtotal> & { confirmedZero?: boolean },
+) {
+  if (r.confirmedZero) return "0";
   if (!r.known) return "—";
   return fmt(r.sum) + (r.missing.length ? "*" : "");
 }
@@ -279,5 +314,10 @@ export function report(p: Plan, days: string[], key: Key) {
     done.length && !completed.missing.length
       ? completed.sum.div(done.length)
       : null;
-  return { ...result, average, done: done.length };
+  return {
+    ...result,
+    average,
+    done: done.length,
+    confirmedZero: done.length > 0 && !entries.length,
+  };
 }

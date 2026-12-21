@@ -1,0 +1,336 @@
+.weektools,
+.tools,
+.choice,
+.mealops,
+.pills,
+.inlinefields,
+.charttitle,
+.legend,
+.daycompare,
+.contrib {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.weektools,
+.charttitle,
+.daycompare,
+.contrib {
+  justify-content: space-between;
+}
+.weektools {
+  margin: 16px 0;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.choice {
+  display: inline-flex;
+  background: #e9efe7;
+  border-radius: 24px;
+  padding: 3px;
+  gap: 0;
+}
+.choice button,
+.tools button {
+  font-size: 14px;
+}
+.choice [aria-pressed="true"],
+.pills [aria-pressed="true"] {
+  color: white;
+  background: var(--green);
+}
+.tools button,
+.mealops button {
+  padding: 0 9px;
+  font-size: 14px;
+  gap: 6px;
+}
+.tools button[aria-expanded="true"],
+.mealops button[aria-expanded="true"] {
+  background: #e3eee4;
+}
+.tools button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+.weekpanel,
+.repeatbox,
+.swapbox {
+  padding: 18px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin: 10px 0;
+}
+.weekpanel h3,
+.swapbox h3 {
+  margin: 0 0 12px;
+}
+.weekpanel .inlinefields {
+  margin-top: 12px;
+}
+.weekpanel label,
+.repeatbox label,
+.occasion {
+  font-size: 14px;
+  font-weight: 600;
+  display: block;
+  max-width: 100%;
+}
+.weekpanel label input,
+.weekpanel select,
+.repeatbox select,
+.occasion select,
+.occasion input {
+  display: block;
+  max-width: 100%;
+  margin-top: 6px;
+}
+.occasion {
+  margin: 14px 0;
+}
+.occasion input,
+.occasion select {
+  width: 100%;
+}
+.historylist {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+  gap: 8px;
+  max-height: 310px;
+  overflow: auto;
+}
+.historylist button {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  justify-content: space-between;
+  text-align: left;
+  padding: 12px;
+  font-size: 14px;
+}
+.planner {
+  align-items: start;
+}
+.planner > section {
+  min-width: 0;
+}
+.estimates {
+  grid-column: 1/-1;
+}
+.mealblock {
+  border-top: 1px solid var(--line);
+  padding: 4px 0 12px;
+}
+.mealblock .row {
+  border: 0;
+  padding: 10px 4px;
+}
+.mealblock .row strong {
+  font-size: 18px;
+  margin: 2px 0;
+}
+.mealblock small,
+.contrib span {
+  overflow-wrap: anywhere;
+}
+.mealops {
+  gap: 3px;
+  margin-bottom: 4px;
+}
+.mealops button {
+  font-size: 13px;
+  padding: 0 8px;
+  min-height: 40px;
+}
+.mealops button svg {
+  width: 16px;
+}
+.mealops button:first-child {
+  background: #e5f0e2;
+  color: #16543d;
+}
+.repeatbox,
+.swapbox {
+  background: #f5f8f2;
+  padding: 12px;
+}
+.repeatbox select {
+  width: 100%;
+}
+.pills {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 12px 0;
+  gap: 3px;
+}
+.pills button {
+  padding: 0;
+  border: 1px solid #d6e0d7;
+  min-height: 38px;
+}
+.swapbox table {
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.swapbox th:first-child {
+  width: 35%;
+}
+.charttitle h3 {
+  margin: 0 !important;
+}
+.charttitle select {
+  max-width: 100%;
+  font-size: 14px;
+}
+.legend {
+  gap: 16px;
+  margin: 18px 0 4px;
+  font-size: 14px;
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.Planned {
+  background: #218463;
+}
+.Eaten {
+  background: #df822f;
+}
+.barchart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 12px 0;
+  gap: 3px;
+}
+.barchart button {
+  flex-direction: column;
+  border-radius: 10px;
+  padding: 6px 0;
+  gap: 2px;
+  justify-content: flex-start;
+  font-size: 13px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.barchart button[aria-pressed="true"] {
+  background: #edf3e7;
+  box-shadow: inset 0 0 0 1px #d4e4cd;
+}
+.barchart b {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  font-weight: 600;
+}
+.bars {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 3px;
+  height: 112px;
+  border-bottom: 1px solid #cfdad2;
+  width: 95%;
+  margin-bottom: 5px;
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0 27px,
+    #70827020 27px 28px
+  );
+}
+.bar {
+  width: 26%;
+  max-width: 19px;
+  border-radius: 5px 5px 0 0;
+}
+.uncertain {
+  background-image: repeating-linear-gradient(
+    45deg,
+    #fff6 0px 3px,
+    transparent 3px 6px
+  );
+}
+.daycompare {
+  font-size: 14px;
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  margin-top: 14px;
+}
+.contrib {
+  padding: 8px 0;
+  font-size: 14px;
+}
+.contrib b {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 720px) {
+  .weektools {
+    margin: 10px 0;
+    gap: 4px;
+    padding-bottom: 6px;
+  }
+  .tools {
+    gap: 0;
+  }
+  .tools button {
+    font-size: 13px;
+    padding: 0 7px;
+  }
+  .week {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #fafaf6;
+    padding: 6px 0;
+    margin: 4px 0 8px;
+  }
+  .week button {
+    padding: 4px 0;
+    gap: 0;
+  }
+  .week strong {
+    font-size: 17px;
+  }
+  .week small {
+    font-size: 11px;
+  }
+  .charttitle select {
+    width: 100%;
+  }
+  .barchart {
+    gap: 1px;
+  }
+  .barchart button,
+  .barchart small {
+    font-size: 11px;
+  }
+  .legend {
+    gap: 6px 10px;
+    font-size: 13px;
+  }
+  .mealops button {
+    font-size: 12px;
+    padding: 0 6px;
+    min-height: 44px;
+  }
+  .mealops button svg {
+    display: none;
+  }
+  .swapbox table {
+    font-size: 12px;
+  }
+}
+.bar.recorded-zero {
+  background: transparent;
+  border: 1px solid currentColor;
+}
+.insights > small + small {
+  margin-top: 8px;
+}
