@@ -850,3 +850,11 @@ main.reference {
 .warnings {padding:14px;margin-top:12px;background:#ffebcf;border-radius:14px;color:#733500;overflow-wrap:anywhere}
 a.primary {display:inline-block;text-decoration:none;border-radius:12px;padding:12px 16px;background:#175e43;color:white}
 @media(max-width:600px){.tabs button,.tabs:has(.filter) button{flex:1 1 42%}.suppanel table{font-size:13px}.suppanel{padding:12px}.suppanel .choice{flex-wrap:wrap}}
+.skip {position:fixed;top:8px;left:8px;z-index:20;background:white;transform:translateY(-160%)}
+.skip:focus {transform:none}
+footer a {color:var(--green)}
+main:focus {outline:none}
+.reference :is(.chapter,details,h3,.between):focus-visible {outline:3px solid var(--green);outline-offset:4px}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}

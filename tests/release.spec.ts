@@ -1,0 +1,52 @@
+import {test,expect} from "@playwright/test";
+import {readFile} from "node:fs/promises";
+
+test("keyboard navigation, reduced motion and section focus",async({page})=>{
+ await page.emulateMedia({reducedMotion:"reduce"});
+ await page.goto("/");
+ await expect(page.getByRole("main")).toBeVisible();
+ await page.keyboard.press("Tab");
+ await expect(page.getByRole("button",{name:"Skip to content"})).toBeFocused();
+ await page.keyboard.press("Enter");
+ await expect(page.getByRole("main")).toBeFocused();
+ await page.keyboard.press("Tab");
+ await expect(page.getByRole("button",{name:"Explore vitamin C"})).toBeFocused();
+ await page.keyboard.press("Enter");
+ await expect(page.locator("main h1")).toBeFocused();
+ await page.getByRole("button",{name:"Cooking",exact:true}).press("Enter");
+ await expect(page.locator("#section-1")).toBeFocused();
+ await page.getByRole("button",{name:"My data"}).press("Enter");
+ await page.getByText("Release notes and offline access").press("Enter");
+ await expect(page.locator("main h1")).toHaveText("About this release");
+ await expect(page.locator("summary")).toContainText("41 foods");
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test("download damaged record, validate a restore and clear only Nourish",async({page})=>{
+ await page.goto("/#/food/171688");
+ await page.getByText("Add to week").click();
+ await expect(page.locator(".mealblock")).toBeVisible();
+ await page.getByRole("button",{name:"My data"}).click();
+ const exported=page.waitForEvent("download");
+ await page.getByText("Export backup").click();
+ const backup=await (await exported).path();
+ await page.evaluate(()=>{localStorage.setItem("nourish.personal.v1","broken");localStorage.setItem("unrelated","keep")});
+ await page.reload();
+ await expect(page.getByText("Recover your plan")).toBeVisible();
+ const downloaded=page.waitForEvent("download");
+ await page.getByText("Download original record").click();
+ expect(await readFile(await (await downloaded).path(),"utf8")).toBe("broken");
+ await page.getByLabel("Backup file").setInputFiles(backup);
+ await expect(page.getByText("Replace plan")).toBeDisabled();
+ await page.getByLabel("I saved the original record").check();
+ await page.getByText("Replace plan").click();
+ await expect(page.locator(".mealblock")).toContainText("Apple");
+ await page.getByRole("button",{name:"My data"}).click();
+ await page.getByText("Delete data from this browser").click();
+ await expect(page.getByText("Delete local data")).toBeDisabled();
+ await page.getByLabel("Type DELETE to confirm").fill("DELETE");
+ await page.getByText("Delete local data").click();
+ await expect(page.locator("main")).toContainText("0 planned portions");
+ expect(await page.evaluate(()=>localStorage.getItem("unrelated"))).toBe("keep");
+ expect(await page.evaluate(()=>localStorage.getItem("nourish.personal.v1"))).toBeNull();
+});

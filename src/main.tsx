@@ -1,3 +1,5 @@
+import {DataPage,Release} from "./Release.tsx";
+import {UnreadableRecord} from "./store.ts";
 import {Shelf,Monograph,ProductPage,SupplementReport} from "./Supplements.tsx";
 import { Insights, Meals, WeekTools, SwapPreview } from "./Week.tsx";
 import {
@@ -26,8 +28,6 @@ import {
 
   Plus,
   Trash2,
-  Download,
-  Upload,
   Check,
   Beef,
   Wheat,
@@ -61,7 +61,6 @@ import {
   week,
   shift,
   empty,
-  planSchema,
   foodFor,
   fmt,
   portion,
@@ -119,7 +118,7 @@ function currentRoute() {
   return { path: location.hash.slice(2) || "nutrients",
     context: (history.state?.context ?? {}) as Context };
 }
-function useRoute() {
+function useRoute(loaded:boolean) {
   const [route, setRoute] = useState(currentRoute);
   function go(path: string, context: Context = {}, replace = false) {
     history.replaceState({...history.state, y: window.scrollY}, "");
@@ -145,20 +144,21 @@ function useRoute() {
     };
   }, []);
   useLayoutEffect(()=>{
+    if (!loaded) return;
     const heading = document.querySelector<HTMLElement>("main h1");
     if (heading) {
       document.title = heading.textContent + " · Nourish";
       heading.tabIndex = -1;
-      heading.focus({preventScroll:true});
+      if(history.state?.inside || location.hash) heading.focus({preventScroll:true});
     } else document.title = "Nourish";
     window.scrollTo(0, history.state?.y ?? 0);
-  }, [route]);
+  }, [route,loaded]);
   return {...route,go};
 }
 function jump(id:string) {
   const section = document.getElementById(id);
   if (section instanceof HTMLDetailsElement) section.open = true;
-  section?.scrollIntoView({block:"start"});
+  if(section){section.tabIndex=-1;section.focus({preventScroll:true});section.scrollIntoView({block:"start"});}
 }
 function FoodRows({
   list,
@@ -590,7 +590,7 @@ function App() {
     useState<Awaited<ReturnType<typeof store.load>>>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
-  const {path,context,go} = useRoute();
+  const {path,context,go} = useRoute(ready || !!error);
   const [kind,id,second] = path.split("/");
   const detail = !["week","nutrients","foods","dishes","supplements"].includes(kind);
   const page = kind==="week" || context.mode ? "My week" : "Explore";
@@ -615,8 +615,7 @@ function App() {
   const [chosen, choose] = useState<number[]>([]);
   const [reportGroup, setReportGroup] = useState("");
 
-  const [preview, setPreview] = useState<Plan>();
-  const [message, setMessage] = useState("");
+  const [raw, setRaw] = useState<string>();
   const plan = snapshot?.plan ?? empty;
   const [mode, setMode] = useState<Mode>("Planned");
   const editingMode = context.mode;
@@ -653,12 +652,30 @@ function App() {
         setSnapshot(s);
         setReady(true);
       })
-      .catch(() =>
-        setError(
-          "Cannot read local data. Saving disabled to protect your plan. Check browser storage and reload.",
-        ),
-      );
+      .catch(e=>{
+        if(e instanceof UnreadableRecord){
+          setRaw(e.raw);
+          setError("Saved data is unreadable. Open My data for recovery. Changes are disabled.");
+        } else setError("Browser storage unavailable. Saving is disabled. Check browser permissions and reload.");
+      });
   }, []);
+  async function restore(p: Plan){
+    const date=p.entries[0]?.day??p.eaten[0]?.day??p.doses?.[0]?.day??day;
+    const target=p.entries.length?"Planned":p.eaten.length?"Eaten":p.doses?.[0]?.mode??"Planned";
+    if(raw===undefined)return save(p,date,target);
+    try {
+      const recovered=await store.recover(raw,p);
+      setSnapshot(recovered);
+      setReady(true);
+      setRaw(undefined);
+      setError("");
+      setDay(date);
+      setMode(target);
+      go("week",{},true);
+    } catch {
+      setError("Recovery failed. Check available space or reload to see changes in another tab. Your original record was not replaced.");
+    }
+  }
   const supplementPage=["product","revise","dose","guide"].includes(kind);
   function back() {
     if(history.state?.inside) history.back();
@@ -713,6 +730,7 @@ function App() {
   }
   return (
     <>
+      <button className="skip" onClick={()=>document.querySelector("main")?.focus()}>Skip to content</button>
       <header>
         <nav>
           <button
@@ -741,8 +759,7 @@ function App() {
             className="data"
             aria-label="My data"
             onClick={() => {
-              go("data"); setPreview(undefined);
-              setMessage("");
+              go("data");
             }}
           >
             <Database />
@@ -750,7 +767,7 @@ function App() {
           </button>
         </nav>
       </header>
-      {!detail && <main>
+      {!detail && <main tabIndex={-1}>
         {error && <p role="alert">{error}</p>}
         {page === "Explore" ? (
           <>
@@ -1009,11 +1026,11 @@ function App() {
         )}
         <footer>
           USDA SR Legacy · Educational estimates only. Nutrient guides await
-          independent review.
+          independent review. <a href="#/release">Release notes and coverage</a>
         </footer>
       </main>}
       {detail && (
-        <main className="inside reference" key={path}>
+        <main tabIndex={-1} className="inside reference" key={path}>
           <div className="trail">
             <button aria-label="Back" onClick={back}><ChevronLeft/> Back</button>
             <a href={supplementPage?"#/supplements":article?"#/nutrients":food?.recipe || kind==="recipe"?"#/dishes":picker?"#/week":"#/foods"}>
@@ -1101,85 +1118,8 @@ function App() {
               <SearchBox q={query} set={setQuery} placeholder="Search foods" />
               <FoodRows list={findFood(query)} pick={pick} />
             </>
-          ) : kind==="data" ? (
-            <>
-              <h1 id="title">My data</h1>
-              <p>
-                {plan.entries.length} planned portions · {plan.eaten.length}{" "}
-                eaten portions · {plan.labels.filter((l) => !l.archived).length}{" "}
-                personal items · {plan.products?.length??0} product labels · {plan.doses?.length??0} doses
-              </p>
-              <p>
-                Saved only in this browser on this device. Anyone with access to
-                this browser profile can read it. Clearing site data deletes
-                your plan.
-              </p>
-              <button
-                className="primary"
-                disabled={!ready}
-                onClick={() => {
-                  const el = document.createElement("a");
-                  el.href = URL.createObjectURL(
-                    new Blob([JSON.stringify(plan)], {
-                      type: "application/json",
-                    }),
-                  );
-                  el.download = "nourish-" + localDate() + ".json";
-                  el.click();
-                  setTimeout(() => URL.revokeObjectURL(el.href), 10000);
-                }}
-              >
-                <Download />
-                Export backup
-              </button>
-              <h3>Restore a backup</h3>
-              <input
-                aria-label="Backup file"
-                type="file"
-                accept=".json"
-                onChange={async (e) => {
-                  const file = e.target.files?.[0];
-                  setPreview(undefined);
-                  setMessage("");
-                  if (!file) return;
-                  try {
-                    if (file.size > 10000000) throw Error();
-                    setPreview(planSchema.parse(JSON.parse(await file.text())));
-                  } catch {
-                    setMessage(
-                      "Invalid or incompatible backup. No changes made.",
-                    );
-                  }
-                }}
-              />
-              {preview && (
-                <>
-                  <p>
-                    Replace your current records with {preview.entries.length}{" "}
-                    planned and {preview.eaten.length} eaten entries? This also
-                    replaces your personal foods with{" "}
-                    {preview.labels.filter((l) => !l.archived).length} active
-                    foods in the backup.
-                  </p>
-                  <button
-                    className="primary"
-                    disabled={!ready}
-                    onClick={() =>
-                      save(
-                        preview,
-                        preview.entries[0]?.day ?? preview.eaten[0]?.day ?? preview.doses?.[0]?.day ?? day,
-                        preview.entries.length ? "Planned" : preview.eaten.length?"Eaten":preview.doses?.[0]?.mode??"Planned",
-                      )
-                    }
-                  >
-                    <Upload />
-                    Replace plan
-                  </button>
-                </>
-              )}
-              <p role="status">{message}</p>
-              {error && <p role="alert">{error}</p>}
-            </>
+          ) : kind==="release"?<Release/>:kind==="data" ? (
+            <DataPage ready={ready} plan={plan} raw={raw} error={error} revision={snapshot?.revision??null} restore={restore}/>
           ) : <><h1>Page unavailable</h1><p>Check the link. Personal items are only available in the browser where they were saved or restored.</p></>}
         </main>
       )}

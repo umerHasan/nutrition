@@ -2,7 +2,7 @@
 
 **Explore a nutrient, find foods you enjoy, then see what changes in your week.**
 
-Product and implementation plan · December 2026 · M6 supplement tracking
+Product and implementation plan · December 2026 · M7 review edition
 
 The first release is a mobile-first, offline-capable web app for learning and planning. It ships its own searchable reference and calculation data. No account, API key, remote nutrition lookup or backend is required. Personal entries stay on the device. The long-term goal is comprehensive coverage with traceable evidence. Show actual coverage and gaps from day one.
 
@@ -15,7 +15,11 @@ Nourish is the working name. Use Node 24 and run `npm ci`, then `npm run dev`. F
 
 - Run `npm test` for catalog, calculation, backup and storage tests. Run `npx playwright install chromium` once, then `npm run e2e` after building. Set CHROME to use an existing Chromium executable.
 - Run the source audit with `python tools/audit.py PATH_TO_USDA_ZIP` using the [USDA SR Legacy April 2018 CSV archive](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip). Regenerate both catalogs with `python tools/import.py PATH_TO_USDA_ZIP`. Omitting the path downloads the pinned archive for import. Source files stay outside the app.
-- Current checks cover 24 domain, editorial and persistence tests plus 20 browser flows across desktop and emulated phone layouts. The standalone build is also checked with networking disabled. Real-device checks and independent clinical review remain open.
+- Checks cover calculation, editorial, storage and browser flows across desktop and emulated phone layouts. The standalone build is also checked with networking disabled. Real-device checks and independent clinical review remain open.
+
+### M7 release review
+
+See [release notes, source audit and recovery drill](RELEASE.md). Open **My data → Release notes and offline access** for the coverage report. The review build includes a typed deletion confirmation and a recovery path for invalid records. Keep a private export before replacing data. CI compares the pinned archive with the food catalog and tests the standalone file offline.
 
 ### M6 supplement tracking
 
@@ -226,7 +230,7 @@ interface PersonalStore {
 
 ## Milestones
 
-M1 is implemented. M2 is available for editorial review. M3 through M6 are implemented. M7 is pending. Implement in order. At each handoff update this table with status, commit, tests run, unresolved evidence gaps and the next task.
+M1 is implemented. M2 is available for editorial review. M3 through M6 are implemented. M7 technical checks are implemented. Independent review remains open. Implement in order. At each handoff update this table with status, commit, tests run, unresolved evidence gaps and the next task.
 
 | ID | Deliverable | Exit check |
 | --- | --- | --- |
@@ -236,7 +240,7 @@ M1 is implemented. M2 is available for editorial review. M3 through M6 are imple
 | M4 ✓ | Weekly planner and insights | Recurring meals, plan versus actual, daily peaks, contribution breakdown, swaps, history, undo and incomplete-day handling. See M4 handoff above |
 | M5 ✓ | Recipe builder and dish collection | Target 20 documented recipes including South Asian variants. Fork, scale, change preparation and verify batch and serving calculations |
 | M6 ✓ | Supplement reference and logging | Enter a multivitamin and a single product. Detect overlap, handle unknown forms and show separate food and supplemental totals |
-| M7 | Public release review | Complete independent nutrition review, accessibility and offline checks, recovery drills, privacy review and catalog audit. Publish limitations and changelog |
+| M7 · review | Public release review | Complete independent nutrition review, accessibility and offline checks, recovery drills, privacy review and catalog audit. Publish limitations and changelog |
 | Later | Expansion | Additional country standards, life stages, languages, shopping lists, native storage, optional backend sync and barcode lookup with provenance |
 
 The numeric catalog goals are provisional. Only count records that pass validation. Do not pad coverage with guesses.

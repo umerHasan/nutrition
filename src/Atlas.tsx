@@ -279,7 +279,7 @@ export function Guide({ id }: { id: Topic }) {
           <button key={label} onClick={()=>{
             const target = document.getElementById("section-"+index);
             if (target instanceof HTMLDetailsElement) target.open=true;
-            target?.scrollIntoView();
+            if(target){target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView();}
           }}>{label}</button>)}
       </div>
       <p>{a.body}</p>

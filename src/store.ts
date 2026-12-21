@@ -3,7 +3,15 @@ import { planSchema, type Plan } from "./domain.ts";
 const snapshot = z.strictObject({ revision: z.uuid(), plan: planSchema });
 type Snapshot = z.infer<typeof snapshot>;
 type Revision = string | null;
+export class UnreadableRecord extends Error {
+  constructor(raw: string) {
+    super("The saved record could not be validated.");
+    this.raw = raw;
+  }
+  readonly raw: string;
+}
 export interface PersonalStore {
+  recover(original: string, replacement: Plan): Promise<Snapshot>;
   load(): Promise<Snapshot | null>;
   commit(expected: Revision, plan: Plan): Promise<Snapshot>;
   clear(expected: Revision): Promise<void>;
@@ -16,20 +24,39 @@ export function adapter(
 ): PersonalStore {
   async function load() {
     const raw = storage().getItem(key);
-    return raw === null ? null : snapshot.parse(JSON.parse(raw));
+    if (raw === null) return null;
+    try {
+      return snapshot.parse(JSON.parse(raw));
+    } catch {
+      throw new UnreadableRecord(raw);
+    }
   }
   async function check(expected: Revision) {
     if (((await load())?.revision ?? null) !== expected)
       throw Error("Another tab changed your plan. Reload before editing.");
   }
+  function write(plan: Plan) {
+    const next = snapshot.parse({ revision: crypto.randomUUID(), plan });
+    storage().setItem(key, JSON.stringify(next));
+    return next;
+  }
   return {
     load,
+    recover: (original, replacement) =>
+      lock(async () => {
+        try {
+          await load();
+        } catch (e) {
+          if (e instanceof UnreadableRecord && e.raw === original)
+            return write(replacement);
+          if (!(e instanceof UnreadableRecord)) throw e;
+        }
+        throw Error("Another tab changed your plan. Reload before editing.");
+      }),
     commit: (expected, plan) =>
       lock(async () => {
         await check(expected);
-        const next = snapshot.parse({ revision: crypto.randomUUID(), plan });
-        storage().setItem(key, JSON.stringify(next));
-        return next;
+        return write(plan);
       }),
     clear: (expected) =>
       lock(async () => {
