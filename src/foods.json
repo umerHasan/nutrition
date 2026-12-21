@@ -1,0 +1,348 @@
+{
+  "keys": {
+    "protein": 1003,
+    "carbs": 1005,
+    "fat": 1004,
+    "vitc": 1162,
+    "iron": 1089,
+    "magnesium": 1090
+  },
+  "foods": [
+    {
+      "id": 171688,
+      "name": "Apple",
+      "aliases": "seb سیب",
+      "description": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+      "units": [
+        {
+          "pid": 89193,
+          "label": "medium apple",
+          "grams": 182.0,
+          "count": 1
+        },
+        {
+          "pid": 89194,
+          "label": "small apple",
+          "grams": 149.0,
+          "count": 1
+        },
+        {
+          "pid": 89192,
+          "label": "large apple",
+          "grams": 223.0,
+          "count": 1
+        }
+      ],
+      "per100": {
+        "protein": 0.26,
+        "carbs": 13.81,
+        "fat": 0.17,
+        "vitc": 4.6,
+        "iron": 0.12,
+        "magnesium": 5.0
+      }
+    },
+    {
+      "id": 170187,
+      "name": "Walnut",
+      "aliases": "akhrot اخروٹ",
+      "description": "Nuts, walnuts, english",
+      "units": [
+        {
+          "pid": 86206,
+          "label": "walnut half",
+          "grams": 28.35,
+          "count": 14
+        },
+        {
+          "pid": 86206,
+          "label": "whole kernel",
+          "grams": 28.35,
+          "count": 7
+        }
+      ],
+      "per100": {
+        "protein": 15.23,
+        "carbs": 13.71,
+        "fat": 65.21,
+        "vitc": 1.3,
+        "iron": 2.91,
+        "magnesium": 158.0
+      }
+    },
+    {
+      "id": 171320,
+      "name": "Ground cinnamon",
+      "aliases": "dalchini دار چینی",
+      "description": "Spices, cinnamon, ground",
+      "units": [
+        {
+          "pid": 88429,
+          "label": "tsp",
+          "grams": 2.6,
+          "count": 1
+        },
+        {
+          "pid": 88430,
+          "label": "tbsp",
+          "grams": 7.8,
+          "count": 1
+        }
+      ],
+      "per100": {
+        "protein": 3.99,
+        "carbs": 80.59,
+        "fat": 1.24,
+        "vitc": 3.8,
+        "iron": 8.32,
+        "magnesium": 60.0
+      }
+    },
+    {
+      "id": 169097,
+      "name": "Orange",
+      "aliases": "malta مالٹا",
+      "description": "Oranges, raw, all commercial varieties",
+      "units": [
+        {
+          "pid": 84230,
+          "label": "orange",
+          "grams": 131.0,
+          "count": 1
+        },
+        {
+          "pid": 84229,
+          "label": "small orange",
+          "grams": 96.0,
+          "count": 1
+        },
+        {
+          "pid": 84228,
+          "label": "large orange",
+          "grams": 184.0,
+          "count": 1
+        }
+      ],
+      "per100": {
+        "protein": 0.94,
+        "carbs": 11.75,
+        "fat": 0.12,
+        "vitc": 53.2,
+        "iron": 0.1,
+        "magnesium": 10.0
+      }
+    },
+    {
+      "id": 173944,
+      "name": "Banana",
+      "aliases": "kela کیلا",
+      "description": "Bananas, raw",
+      "units": [
+        {
+          "pid": 93515,
+          "label": "medium banana",
+          "grams": 118.0,
+          "count": 1
+        },
+        {
+          "pid": 93514,
+          "label": "small banana",
+          "grams": 101.0,
+          "count": 1
+        },
+        {
+          "pid": 93516,
+          "label": "large banana",
+          "grams": 136.0,
+          "count": 1
+        }
+      ],
+      "per100": {
+        "protein": 1.09,
+        "carbs": 22.84,
+        "fat": 0.33,
+        "vitc": 8.7,
+        "iron": 0.26,
+        "magnesium": 27.0
+      }
+    },
+    {
+      "id": 173424,
+      "name": "Hard-boiled egg",
+      "aliases": "anda انڈا",
+      "description": "Egg, whole, cooked, hard-boiled",
+      "units": [
+        {
+          "pid": 92500,
+          "label": "large egg",
+          "grams": 50.0,
+          "count": 1
+        }
+      ],
+      "per100": {
+        "protein": 12.58,
+        "carbs": 1.12,
+        "fat": 10.61,
+        "vitc": 0.0,
+        "iron": 1.19,
+        "magnesium": 10.0
+      }
+    },
+    {
+      "id": 172421,
+      "name": "Boiled lentils",
+      "aliases": "dal daal دال",
+      "description": "Lentils, mature seeds, cooked, boiled, without salt",
+      "units": [
+        {
+          "pid": 90596,
+          "label": "cup",
+          "grams": 198.0,
+          "count": 1
+        },
+        {
+          "pid": 90597,
+          "label": "tbsp",
+          "grams": 12.3,
+          "count": 1
+        }
+      ],
+      "per100": {
+        "protein": 9.02,
+        "carbs": 20.13,
+        "fat": 0.38,
+        "vitc": 1.5,
+        "iron": 3.33,
+        "magnesium": 36.0
+      }
+    },
+    {
+      "id": 168878,
+      "name": "Cooked white rice",
+      "aliases": "chawal چاول enriched",
+      "description": "Rice, white, long-grain, regular, enriched, cooked",
+      "units": [
+        {
+          "pid": 83928,
+          "label": "cup",
+          "grams": 158.0,
+          "count": 1
+        }
+      ],
+      "per100": {
+        "protein": 2.69,
+        "carbs": 28.17,
+        "fat": 0.28,
+        "vitc": 0.0,
+        "iron": 1.2,
+        "magnesium": 12.0
+      }
+    },
+    {
+      "id": 171265,
+      "name": "Whole milk",
+      "aliases": "doodh دودھ",
+      "description": "Milk, whole, 3.25% milkfat, with added vitamin D",
+      "units": [
+        {
+          "pid": 88314,
+          "label": "cup",
+          "grams": 244.0,
+          "count": 1
+        },
+        {
+          "pid": 88316,
+          "label": "tbsp",
+          "grams": 15.0,
+          "count": 1
+        }
+      ],
+      "per100": {
+        "protein": 3.15,
+        "carbs": 4.8,
+        "fat": 3.25,
+        "vitc": 0.0,
+        "iron": 0.03,
+        "magnesium": 10.0
+      }
+    },
+    {
+      "id": 171284,
+      "name": "Plain whole yogurt",
+      "aliases": "dahi دہی",
+      "description": "Yogurt, plain, whole milk",
+      "units": [
+        {
+          "pid": 88365,
+          "label": "cup",
+          "grams": 245.0,
+          "count": 1
+        },
+        {
+          "pid": 88362,
+          "label": "6 oz container",
+          "grams": 170.0,
+          "count": 1
+        }
+      ],
+      "per100": {
+        "protein": 3.47,
+        "carbs": 4.66,
+        "fat": 3.25,
+        "vitc": 0.5,
+        "iron": 0.05,
+        "magnesium": 12.0
+      }
+    },
+    {
+      "id": 168462,
+      "name": "Raw spinach",
+      "aliases": "palak پالک",
+      "description": "Spinach, raw",
+      "units": [
+        {
+          "pid": 83132,
+          "label": "cup",
+          "grams": 30.0,
+          "count": 1
+        },
+        {
+          "pid": 83134,
+          "label": "leaf",
+          "grams": 10.0,
+          "count": 1
+        }
+      ],
+      "per100": {
+        "protein": 2.86,
+        "carbs": 3.63,
+        "fat": 0.39,
+        "vitc": 28.1,
+        "iron": 2.71,
+        "magnesium": 79.0
+      }
+    },
+    {
+      "id": 168463,
+      "name": "Boiled spinach",
+      "aliases": "palak cooked پالک",
+      "description": "Spinach, cooked, boiled, drained, without salt",
+      "units": [
+        {
+          "pid": 83136,
+          "label": "cup",
+          "grams": 180.0,
+          "count": 1
+        }
+      ],
+      "per100": {
+        "protein": 2.97,
+        "carbs": 3.75,
+        "fat": 0.26,
+        "vitc": 9.8,
+        "iron": 3.57,
+        "magnesium": 87.0
+      }
+    }
+  ]
+}

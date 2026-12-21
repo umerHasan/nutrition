@@ -2,11 +2,21 @@
 
 **Explore a nutrient, find foods you enjoy, then see what changes in your week.**
 
-Product and implementation plan · December 2026 · Planning only
+Product and implementation plan · December 2026 · M1 implemented
 
 The first release is a mobile-first, offline-capable web app for learning and planning. It ships its own searchable reference and calculation data. No account, API key, remote nutrition lookup or backend is required. Personal entries stay on the device. The long-term goal is comprehensive coverage with traceable evidence. Show actual coverage and gaps from day one.
 
 [Experience](#experience) · [Reference](#reference) · [Evidence](#evidence) · [Calculations](#calculations) · [Architecture](#architecture) · [Milestones](#milestones) · [Acceptance tests](#acceptance-tests)
+
+
+### Run M1 locally
+
+Nourish is the working name. Use Node 24 and run `npm ci`, then `npm run dev`. For offline testing run `npm run build` and `npx vite preview`. Load once on localhost or HTTPS and allow the service worker to activate. Use the same origin to revisit saved entries. To make a portable copy after building, run `node tools/portable.mjs` and open `Nourish.html` in a browser. File storage varies by browser, so export a backup before moving or replacing the file.
+
+- Run `npm test` for catalog, calculation, backup and storage tests. Run `npx playwright install chromium` once, then `npm run e2e` after building. Set CHROME to use an existing Chromium executable.
+- The first slice lives under src. Domain math, persistence, reference text and UI are separate modules. Data revision sr-2018-v1 pins USDA SR Legacy April 2018. Run `python tools/import.py` from the root to regenerate foods.json. This requires network access or a local USDA zip path as an argument. IDs in the JSON refer to USDA food, portion and nutrient records. All six values are required for these twelve records. Never overwrite a released catalog version without a migration.
+- M1 checks cover six domain and storage tests plus four Chromium flows across desktop and emulated phone layouts. Real-device checks and independent nutrition review remain open. No personal targets, deficiency labels, treatment advice or toxicity thresholds are enabled.
+- Next up for M2 are structured section citations, reviewer metadata, a coverage matrix and expanding the six introductory guides. The remaining sections below describe the full roadmap.
 
 ## Experience
 
@@ -80,7 +90,7 @@ Example anchors from USDA Standard Reference are apples 09003 (release 26), Engl
 
 - Store a default portion ID per food variant. Each portion records singular and plural names, size, preparation, measure definition, source count, edible grams for that count, source reference and whether derived. Compute grams as quantity × source grams / source count. Round only for display.
 - Use level measuring teaspoons and tablespoons for spices, seeds, powders and condiments. Specify the volume standard and use weights specific to the ingredient and form, such as whole versus ground. Never assume a teaspoon weighs 5 g. Offer pinches, heaped spoons or household bowls only with a documented or user-calibrated weight.
-- Update grams and nutrient values together when quantity or size changes. Switching units preserves the amount. A weighed override applies to that entry unless saved as a personal portion. Keep shells, cores and other refuse out of edible weights. If no reliable conversion exists, request grams or let the user weigh and save a measure.
+- Update grams and nutrient values together when quantity or size changes. Switching units preserves the amount. Changing fruit size preserves the count. A weighed override applies to that entry unless saved as a personal portion. Keep shells, cores and other refuse out of edible weights. If no reliable conversion exists, request grams or let the user weigh and save a measure.
 
 ### Foods, dishes and supplements
 
@@ -175,11 +185,11 @@ interface PersonalStore {
 
 ## Milestones
 
-All milestones are pending. Implement in order. At each handoff update this table with status, commit, tests run, unresolved evidence gaps and the next task.
+M1 is implemented. M2 through M7 are pending. Implement in order. At each handoff update this table with status, commit, tests run, unresolved evidence gaps and the next task.
 
 | ID | Deliverable | Exit check |
 | --- | --- | --- |
-| M1 | Working offline path from article to weekly report | Complete the first sprint below on desktop and phone |
+| M1 ✓ | Working offline path from article to weekly report | Complete the first sprint below on desktop and phone |
 | M2 | Nutrient atlas and editorial tools | Cover the nutrient groups above, validate every citation and rule, show coverage and block unreviewed safety claims |
 | M3 | Food explorer and personal foods | Target 150 verified single-food records across groups, including regional staples. Search aliases, compare portions, save a custom label and restore it from export |
 | M4 | Full planner and insights | Implement recurring meals, plan versus actual, daily peaks, contribution breakdown, swaps, history, undo and incomplete-day handling |

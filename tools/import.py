@@ -1,0 +1,45 @@
+"""Regenerate the offline catalog with Python 3 and the pinned USDA CSV zip."""
+import csv, hashlib, io, json, sys, zipfile
+from pathlib import Path
+from urllib.request import urlretrieve
+
+url = 'https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip'
+file = Path(sys.argv[1] if len(sys.argv)>1 else urlretrieve(url)[0])
+assert hashlib.sha256(file.read_bytes()).hexdigest() == 'b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0'
+archive = zipfile.ZipFile(file)
+
+def rows(name):
+    path = next(p for p in archive.namelist() if Path(p).name == name+'.csv')
+    return csv.DictReader(io.TextIOWrapper(archive.open(path), encoding='utf-8-sig'))
+
+# Portion ID order defines the default. Preserve the original portion denominator.
+spec = {
+171688: ('Apple','seb سیب', {89193:'medium apple',89194:'small apple',89192:'large apple'}),
+170187: ('Walnut','akhrot اخروٹ',{86206:'walnut half'}),
+171320: ('Ground cinnamon','dalchini دار چینی',{88429:'tsp',88430:'tbsp'}),
+169097: ('Orange','malta مالٹا',{84230:'orange',84229:'small orange',84228:'large orange'}),
+173944: ('Banana','kela کیلا',{93515:'medium banana',93514:'small banana',93516:'large banana'}),
+173424: ('Hard-boiled egg','anda انڈا',{92500:'large egg'}),
+172421: ('Boiled lentils','dal daal دال',{90596:'cup',90597:'tbsp'}),
+168878: ('Cooked white rice','chawal چاول enriched',{83928:'cup'}),
+171265: ('Whole milk','doodh دودھ',{88314:'cup',88316:'tbsp'}),
+171284: ('Plain whole yogurt','dahi دہی',{88365:'cup',88362:'6 oz container'}),
+168462: ('Raw spinach','palak پالک',{83132:'cup',83134:'leaf'}),
+168463: ('Boiled spinach','palak cooked پالک',{83136:'cup'})}
+foods = {int(r['fdc_id']):r['description'] for r in rows('food')}
+portions = {int(r['id']):r for r in rows('food_portion')}
+keys = dict(zip(['protein','carbs','fat','vitc','iron','magnesium'],[1003,1005,1004,1162,1089,1090]))
+values = {(int(r['fdc_id']),int(r['nutrient_id'])):float(r['amount']) for r in rows('food_nutrient') if int(r['fdc_id']) in spec}
+data = []
+for food,(name,aliases,units) in spec.items():
+    measures=[]
+    for pid,label in units.items():
+        row=portions[pid]
+        assert int(row['fdc_id'])==food and float(row['amount'])==1
+        measures.append(dict(pid=pid,label=label,grams=float(row['gram_weight']),count=14 if pid==86206 else 1))
+        if pid==86206:
+            assert '14 halves' in row['modifier']
+            measures.append(dict(pid=pid,label='whole kernel',grams=28.35,count=7))
+    data.append(dict(id=food,name=name,aliases=aliases,description=foods[food],units=measures,
+                     per100={key:values[food,n] for key,n in keys.items()}))
+Path('src/foods.json').write_text(json.dumps(dict(keys=keys,foods=data),ensure_ascii=False,indent=2)+'\n')
