@@ -99,7 +99,8 @@ test("guide filters, adult reference and preparation comparison", async ({
   await page.getByRole("searchbox").fill("scurvy");
   await page.locator(".card").click();
   const panel = page.locator(".reference");
-  await panel.getByText("Cooking & preparation").click();
+  await panel.getByRole("button", {name:"Cooking", exact:true}).click();
+  await expect(panel.getByRole("heading",{name:"Cooking & preparation"})).toBeVisible();
   await expect(
     panel.locator(".compare").getByText("17.64 mg", { exact: true }),
   ).toBeVisible();

@@ -49,6 +49,7 @@ const icons: Record<string, typeof Apple> = {
   "Spices & pantry": Sprout,
 };
 export function Library({
+  group, setGroup, chosen, choose,
   list,
   query,
   pick,
@@ -60,9 +61,11 @@ export function Library({
   pick: (f: Food) => void;
   create: () => void;
   compare: (pair: Food[]) => void;
+  group: string;
+  setGroup: (g: string) => void;
+  chosen: number[];
+  choose: (ids: number[]) => void;
 }) {
-  const [group, setGroup] = useState("");
-  const [chosen, choose] = useState<number[]>([]);
   const selected = chosen
     .map((id) => list.find((f) => f.id === id))
     .filter((f): f is Food => !!f);

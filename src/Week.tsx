@@ -474,6 +474,7 @@ export function SwapPreview({
   );
 }
 export function Insights({
+  k, select,
   plan,
   day,
   mode,
@@ -483,8 +484,9 @@ export function Insights({
   day: string;
   mode: Mode;
   go: (date: string) => void;
+  k: Key;
+  select: (key: Key) => void;
 }) {
-  const [k, select] = useState<Key>("energy");
   const range = week(day);
   const planned = range.map((d) => daily(plan, d, k));
   const consumed = view(plan, "Eaten");

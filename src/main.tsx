@@ -599,6 +599,9 @@ function App() {
   const [zero, askZero] = useState("");
   const [confirmation, confirmAction] = useState("");
   useEffect(()=>{confirmAction("");askZero("")},[path]);
+  useEffect(()=>{
+    if (confirmation) document.getElementById("confirm")?.focus();
+  },[confirmation]);
   const [day, setDay] = useState(localDate());
 
   const [q, setQ] = useState("");
@@ -606,6 +609,9 @@ function App() {
   const [query, setQuery] = useState("");
   const article = kind === "nutrient" ? topics.find(k=>k===id) : undefined;
   const [group, setGroup] = useState("");
+  const [chart, setChart] = useState<Key>("energy");
+  const [foodGroup, filterFoods] = useState("");
+  const [chosen, choose] = useState<number[]>([]);
   const [reportGroup, setReportGroup] = useState("");
 
   const [preview, setPreview] = useState<Plan>();
@@ -815,6 +821,7 @@ function App() {
                 <FoodRows list={searchFoods(recipes,q)} pick={pick}/>
               </> : tab === "Foods" ? (
                 <Library
+                  group={foodGroup} setGroup={filterFoods} chosen={chosen} choose={choose}
                   list={available}
                   query={q}
                   pick={pick}
@@ -835,7 +842,7 @@ function App() {
         ) : (
           <>
             <div className="between">
-              <h2>My week</h2>
+              <h1 className="weekTitle">My week</h1>
               <button className="primary" onClick={() => openPicker()}>
                 <Plus />
                 Add food
@@ -930,7 +937,7 @@ function App() {
                   <button onClick={()=>askZero("")}>Cancel</button>
                 </div>}
               </section>
-              <Insights plan={plan} day={day} mode={mode} go={setDay} />
+              <Insights k={chart} select={setChart} plan={plan} day={day} mode={mode} go={setDay} />
               <section className="estimates">
                 <h3>{mode} intake</h3>
                 <Filter value={reportGroup} set={setReportGroup} />
@@ -1052,7 +1059,7 @@ function App() {
                 save(put(plan, target, e, future), e.day, target)
               }
             />
-            {confirmation && <section className="batch">
+            {confirmation && <section className="batch" tabIndex={-1} id="confirm">
               <p>{confirmation==="archive" ? "Archive this item? Existing meals keep their values." : confirmation==="series" ? "Remove this and all following occurrences?" : "Remove this entry?"}</p>
               <button onClick={()=>{
                 if(confirmation==="archive") {
@@ -1095,7 +1102,7 @@ function App() {
               <p>
                 {plan.entries.length} planned portions · {plan.eaten.length}{" "}
                 eaten portions · {plan.labels.filter((l) => !l.archived).length}{" "}
-                personal foods
+                personal items
               </p>
               <p>
                 Saved only in this browser on this device. Anyone with access to

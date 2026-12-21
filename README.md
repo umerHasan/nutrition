@@ -2,7 +2,7 @@
 
 **Explore a nutrient, find foods you enjoy, then see what changes in your week.**
 
-Product and implementation plan · December 2026 · M4 weekly planner
+Product and implementation plan · December 2026 · M5 reference pages and recipes
 
 The first release is a mobile-first, offline-capable web app for learning and planning. It ships its own searchable reference and calculation data. No account, API key, remote nutrition lookup or backend is required. Personal entries stay on the device. The long-term goal is comprehensive coverage with traceable evidence. Show actual coverage and gaps from day one.
 
@@ -17,6 +17,15 @@ Nourish is the working name. Use Node 24 and run `npm ci`, then `npm run dev`. F
 - Run the source audit with `python tools/audit.py PATH_TO_USDA_ZIP` using the [USDA SR Legacy April 2018 CSV archive](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip). Regenerate both catalogs with `python tools/import.py PATH_TO_USDA_ZIP`. Omitting the path downloads the pinned archive for import. Source files stay outside the app.
 - Current checks cover 24 domain, editorial and persistence tests plus 20 browser flows across desktop and emulated phone layouts. The standalone build is also checked with networking disabled. Real-device checks and independent clinical review remain open.
 
+### M5 reference pages and recipes
+
+- **Open a reference.** Each topic, food and dish has a full page. Try `#/nutrient/vitc`, `#/food/171688` or `#/dish/810001`. Hash routes work on static hosts and in the portable build. Back returns to the prior page. Private IDs are local to a saved collection.
+- **Explore → Dishes.** Browse 20 example recipes. Select a dish, inspect its ingredients and follow links to their portion records. Use **Make my own version** or **New recipe**. Measure the finished batch and set its serving count. Doubling the batch scales ingredients, servings and yield together.
+- **Check estimates.** The recipes in [dishes.json](src/dishes.json) are original examples with estimated yields. Ingredient weights come from catalog measures or personal labels. Weigh your own result for better gram estimates. Missing nutrient values in any ingredient leave that measure unknown. Only raw spinach with a selected method uses supported USDA greens factors. Other losses, oil left in the pan and moisture changes are unmodeled. Independent nutrition review is pending.
+- **Save and restore.** Recipe revisions use the existing label storage adapter. The planner keeps old IDs for earlier meals. Version 3 backups can include recipes. Import validates their links and totals. Use the updated app to restore backups containing recipes.
+- **Verify.** Implementation starts at b3220fc. Run the commands above. The recipe unit tests cover batch totals, retention, revisions and imports. Browser tests cover page history, reloads, recipe changes and weekly logging. Successful GitHub Actions runs provide a portable Nourish artifact.
+- **Next milestone.** M6 covers the supplement reference, forms, overlap checks and separate intake totals.
+
 ### M4 weekly planner
 
 - **Plan and log.** Select My week, choose a date and add a portion to Planned or Eaten. Other allows a named occasion. Log eaten confirms the actual amount of a planned item, even when it differs from the plan. Edit eaten updates that record. Skipping preserves the original plan. Deleting a plan detaches its consumed entry without deleting the food log.
@@ -24,7 +33,6 @@ Nourish is the working name. Use Node 24 and run `npm ci`, then `npm run dev`. F
 - **Compare.** The chart pairs planned and eaten quantities for each of the 39 measures. Select a day to see its contributors, ranked by known amount. The peak is the largest recorded subtotal in the selected report. Incomplete logging can change the peak. A dash means no known amount and an asterisk indicates a partial total. A confirmed empty day counts as zero. Each report tracks completion separately. Editing a portion reopens the affected day in that report. No medical thresholds or supplement alerts are active.
 - **Change a meal.** Swap previews the difference for one portion before applying changes. History lists saved weeks. Undo and redo retain up to 20 changes in memory for this session. Reloading retains saved entries and clears the undo stack.
 - **Backup.** Version 3 reads version 1 and 2 entries as planned meals and keeps the existing catalog IDs. Prior logs are never inferred from plans. Backups include both reports, skipped IDs, personal labels, repeated occurrences and completion flags. Export via My data before changing devices or file locations.
-- **Next milestone.** M5 covers ingredient-based recipes, cooking yields, reusable regional dishes and immutable recipe versions. Preserve both reports, older backups and the missing-data indicators. Independent nutrition review is still open.
 
 ### M3 food explorer
 
@@ -40,7 +48,7 @@ The atlas has 50 guides, 39 tracked measures and 11 reference-only topics. Searc
 
 1. **Review content.** In [articles.ts](src/articles.ts) maintain the summary, foods, low intake, excess and handling sections. Source labels describe the topic of the link. They are not quotations. Follow each link to check whether the named source supports the wording. Add a section override when a more specific reference is needed. All content is currently a draft. The global review record is intentionally empty. No qualified reviewer has approved the text. Automated validation checks structure, allowed source hosts and selected numerical fixtures. It cannot assess clinical validity.
 2. **Check intake references.** [Health Canada](https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables.html) publishes the US/Canada DRI tables. Save the three pages named by the reference links as vitamins, elements and macronutrients in a temporary directory. With Python 3 and beautifulsoup4 run `python tools/reference.py DIRECTORY`. Inspect the source hashes, column labels, units, age bands and footnotes in any diff before accepting changes. The 35 extracts use male then female bands 19–30, 31–50, 51–70 and 71+. They exclude pregnancy and lactation. Fat has a separate AMDR. Food and reference units can differ. The app never divides one by the other.
-3. **Check cooking estimates.** Compare [retention.ts](src/retention.ts) against [USDA Release 6, page 10](https://www.ars.usda.gov/ARSUserFiles/80400525/Data/retn/retn06.pdf#page=10), codes 3001, 3004, 3005, 3006 and 3015. These are generic greens factors. The interactive comparison uses separate raw and boiled USDA records. Factors never modify planner values.
+3. **Check cooking estimates.** Compare [retention.ts](src/retention.ts) against [USDA Release 6, page 10](https://www.ars.usda.gov/ARSUserFiles/80400525/Data/retn/retn06.pdf#page=10), codes 3001, 3004, 3005, 3006 and 3015. These are generic greens factors. The interactive comparison uses separate raw and boiled USDA records. The guide does not change planner values. Recipe calculations can use these factors for raw spinach.
 4. **Release gate.** Before clinical release obtain claim-level review, record the actual reviewer and date, add independently verified form-specific safety rules and their tests, and maintain a corrections log. Keep the current backup fixture passing or introduce an explicit version migration.
 
 ## Experience
@@ -210,7 +218,7 @@ interface PersonalStore {
 
 ## Milestones
 
-M1 is implemented. M2 is available for editorial review. M3 and M4 are implemented. M5 through M7 are pending. Implement in order. At each handoff update this table with status, commit, tests run, unresolved evidence gaps and the next task.
+M1 is implemented. M2 is available for editorial review. M3 through M5 are implemented. M6 and M7 are pending. Implement in order. At each handoff update this table with status, commit, tests run, unresolved evidence gaps and the next task.
 
 | ID | Deliverable | Exit check |
 | --- | --- | --- |
@@ -218,7 +226,7 @@ M1 is implemented. M2 is available for editorial review. M3 and M4 are implement
 | M2 · preview · 5e58790 | Nutrient atlas and editorial tools | Cover the nutrient groups above, validate every citation and rule, show coverage and block unreviewed safety claims |
 | M3 ✓ · 2b94736 | Food explorer and personal foods | 194 source records, 332 measures, comparison, personal labels and versioned restore. See M3 handoff above |
 | M4 ✓ | Weekly planner and insights | Recurring meals, plan versus actual, daily peaks, contribution breakdown, swaps, history, undo and incomplete-day handling. See M4 handoff above |
-| M5 | Recipe builder and dish collection | Target 20 documented recipes including South Asian variants. Fork, scale, change preparation and verify batch and serving calculations |
+| M5 ✓ | Recipe builder and dish collection | Target 20 documented recipes including South Asian variants. Fork, scale, change preparation and verify batch and serving calculations |
 | M6 | Supplement reference and logging | Enter a multivitamin and a single product. Detect overlap, handle unknown forms and show separate food and supplemental totals |
 | M7 | Public release review | Complete independent nutrition review, accessibility and offline checks, recovery drills, privacy review and catalog audit. Publish limitations and changelog |
 | Later | Expansion | Additional country standards, life stages, languages, shopping lists, native storage, optional backend sync and barcode lookup with provenance |

@@ -27,3 +27,14 @@ test("retention, immutable revisions and invalid imports",()=>{
   assert.ok(!planSchema.safeParse(next).success);
   assert.throws(()=>recipeLabel("Cycle",{...r,ingredients:[{food:-1,unit:"g",qty:1}]},plan.labels));
 });
+
+test("unknown ingredient data stays unknown and cooked food cannot use spinach factors",()=>{
+  const r={category:"Test",steps:"",servings:1,yieldGrams:100,
+    ingredients:[{food:171688,unit:"g",qty:50},{food:-1,unit:"g",qty:50}]};
+  const apple=recipeLabel("Apple",{...r,ingredients:r.ingredients.slice(0,1)},[]);
+  const label={...apple,recipe:undefined,values:{protein:1}};
+  const result=recipeLabel("Mix",r,[label]);
+  assert.equal(result.values.vitc,undefined);
+  assert.ok(result.values.protein!>0);
+  assert.throws(()=>recipeLabel("Unsupported",{...r,ingredients:[{food:171688,unit:"g",qty:100,method:0}]},[]));
+});

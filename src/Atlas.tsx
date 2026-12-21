@@ -115,7 +115,7 @@ function Daily({ id }: { id: Topic }) {
       </details>
     );
   return (
-    <details>
+    <details id="section-3">
       <summary>Adult reference · {d.type}</summary>
       <p>
         US and Canada · {d.unit} per day for generally healthy adults. Excludes
@@ -287,13 +287,13 @@ export function Guide({ id }: { id: Topic }) {
       <h3>At the table</h3>
       <p>{a.foods}</p>
       {cited("foods")}
-      <details id="section-0">
-        <summary>How the body handles it</summary>
+      <section className="chapter" id="section-0">
+        <h2>How the body handles it</h2>
         <p>{a.handling}</p>
         {cited("handling")}
-      </details>
-      <details id="section-1">
-        <summary>Cooking & preparation</summary>
+      </section>
+      <section className="chapter" id="section-1">
+        <h2>Cooking & preparation</h2>
         <p>
           {(
             {
@@ -319,9 +319,9 @@ export function Guide({ id }: { id: Topic }) {
         {["vitc", "b1", "b2", "b7"].includes(id) && cited("foods")}
         {tracked(id) && <Spinach id={id} />}
         <Ref url={retention} label="USDA · Retention methods, release 6" />
-      </details>
-      <details id="section-2">
-        <summary>Low intake, excess & health</summary>
+      </section>
+      <section className="chapter" id="section-2">
+        <h2>Low intake, excess & health</h2>
         <h3>Low intake</h3>
         <p>{a.low}</p>
         {cited("low")}
@@ -332,7 +332,7 @@ export function Guide({ id }: { id: Topic }) {
           A food log alone cannot diagnose a deficiency or toxicity. An upper
           limit may apply only to specific forms or sources.
         </p>
-      </details>
+      </section>
       <Daily id={id} />
       <small>
         {review.status} · Sources checked {review.accessed}. Independent review
