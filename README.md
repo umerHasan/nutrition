@@ -1,0 +1,200 @@
+# Nutrition
+
+**Explore a nutrient, find foods you enjoy, then see what changes in your week.**
+
+Product and implementation plan · December 2026 · Planning only
+
+The first release is a mobile-first, offline-capable web app for learning and planning. It ships its own searchable reference and calculation data. No account, API key, remote nutrition lookup or backend is required. Personal entries stay on the device. The long-term goal is comprehensive coverage with traceable evidence. Show actual coverage and gaps from day one.
+
+[Experience](#experience) · [Reference](#reference) · [Evidence](#evidence) · [Calculations](#calculations) · [Architecture](#architecture) · [Milestones](#milestones) · [Acceptance tests](#acceptance-tests)
+
+## Experience
+
+Imagine opening **Iron** from search. A short explanation shows what iron does. Tap **Find sources**, filter for affordable plant foods and compare cooked lentils with another food by a portion you actually eat. Add lentils to Tuesday lunch. The week shows exactly how much that changed the estimate. Tap the change to see the portion weight, food record, calculation and reference target. Undo with one tap.
+
+| Destination | First screen | Deeper interaction |
+| --- | --- | --- |
+| Explore | Search nutrients, foods, dishes, supplements and topics together | Browse by body function, food group or cooking question. Follow links in both directions |
+| My week | Seven dates, meal slots and quick add | Repeat on selected days, copy a meal or week, edit a portion, move, skip and undo |
+| Insights | What changed, what needs review and what data is missing | Inspect daily bars, sources, target details and a proposed swap before applying it |
+| My library | Saved foods, recipes, supplements and favorites | Create, duplicate, correct personal versions, export or restore data |
+
+### Design for short visits and deep reading
+
+- Start with a one-screen summary, three key facts and a practical action. Expand mechanisms, disease evidence, exceptions and citations on demand. Offer a glossary, reading progress and bookmarks.
+- Use a calm palette, readable type, generous spacing, dark mode and reduced motion. Use text and icons alongside color. Aim for WCAG 2.2 AA, keyboard access, screen-reader summaries, chart tables and touch targets of at least 44 CSS pixels.
+- Make discovery interactive. Compare raw and cooked portions, explore “Where did my calcium come from?” and try a reversible food swap. Reward exploration with short sourced quizzes. Avoid streak pressure, moral labels and a single health score.
+- Support local names and spelling variants such as chickpea, chana and چنا. Store translated labels separately. Start with English copy and metric units, with household measures where verified. Prepare for right-to-left layouts.
+- Let people browse immediately. Ask for profile information only when needed for comparisons. Include a clearly marked sample week isolated from personal data.
+
+### Planning and logging
+
+1. Pick a week and a day. Offer breakfast, lunch, dinner, snacks, drinks and custom occasions. On phones use a day list and sticky week strip.
+2. Choose a food, preparation, amount and unit. Show the edible weight before saving. Include cooking oil, salt, sauces and drinks as optional prompts. Favorite frequently used portions.
+3. Save as planned or consumed. Confirming a planned item links its actual amount to the original. Keep planned and consumed reports separate. A recurring entry materializes once per selected date. Editing asks whether to change one or future occurrences.
+4. Mark each day complete, partial or unrecorded independently for each report. Never infer a fast from a blank day. Allow explicit confirmation of a zero-intake day.
+5. Review a week, drill down to a day or ingredient, and preview edits. Later add multiweek trends, a combined shopping list and filters for budget, dietary preferences, allergens and local availability. Unknown allergen information must remain visible.
+
+## Reference
+
+### Nutrient coverage
+
+Maintain a public coverage matrix generated from the catalog. Track article, food data, target rules, upper-limit review, citations, review date and known gaps independently.
+
+| Group | Planned scope |
+| --- | --- |
+| Energy and water | Energy, total water, beverages and water from foods |
+| Macronutrients | Protein and indispensable amino acids, carbohydrates, starch, sugars including added and free sugars, fiber types, total fat, saturated, trans, mono- and polyunsaturated fats, essential fatty acids, EPA and DHA |
+| Vitamins and related nutrients | A, C, D, E, K, B1, B2, B3, B5, B6, B7, B9, B12 and choline |
+| Minerals and electrolytes | Calcium, phosphorus, magnesium, sodium, potassium, chloride, iron, zinc, copper, iodine, selenium, manganese, molybdenum, fluoride and chromium |
+| Other dietary components | Cholesterol, caffeine, alcohol, carotenoids and other bioactive compounds, clearly distinguishing essentiality and availability of official guidance |
+
+### Required article sections
+
+| Reader question | Editorial requirements |
+| --- | --- |
+| What is it? | Names, forms, units, classification, functions, body systems and a plain-language explanation |
+| How much? | Life-stage table, authority, target type, upper guidance, scope, exceptions and unknowns |
+| Where can I find it? | Everyday, regional, fortified and less common sources. Show realistic servings and per 100 g, preparation, accessibility, source ID and caveats for unusually concentrated foods |
+| What happens after eating? | Digestion, absorption, interactions, conversion, body stores, turnover and elimination through urine, bile or other routes as applicable. Explain limits of excretion |
+| What does cooking change? | Heat, light, oxygen, storage, soaking, peeling, boiling, draining, steaming, frying, reheating and use of broth where evidence exists. Separate amount retained, concentration and bioavailability |
+| What if intake is low? | Causes, risk groups, early and severe effects, established deficiency diseases, overlapping symptoms and how clinicians assess status |
+| What if intake is high? | Acute versus sustained exposure, food versus concentrated products, accumulation, adverse effects, toxicity, vulnerable groups and when professional help is needed |
+| Which conditions are related? | Distinguish deficiency causes, adverse effects, disease associations and evidence for interventions. Explain study population and uncertainty |
+| Should I consider a supplement? | Reasons people use it, evidence by indication, forms, label interpretation, duplication, interactions, contraindications and unresolved questions |
+
+Every section needs supporting evidence or a specific gap statement. Do not infer safety from water solubility or assume a fixed percentage is excreted. Keep estimated intake separate from absorbed dose and body stores.
+
+### Foods, dishes and supplements
+
+- **Single foods** have distinct records for variety, region, fortification and state, such as dry lentils versus boiled drained lentils. Include edible fraction, gram weights for sizes and household portions, per-100-g composition, provenance and data quality. Rank sources by normal serving as well as concentration. Offer common and uncommon examples for each nutrient where supported.
+- **Regional coverage** starts with fruit, vegetables, grains, pulses, nuts, seeds, dairy, eggs, meat, fish, oils, seasonings and drinks. Prioritize familiar South Asian staples alongside international examples. Label geographical proxies and never silently assume local flour or milk matches foreign fortification.
+- **Dishes** include named, versioned variants of chapati, dal chawal, chicken biryani, omelette and other popular meals. Show ingredients, cooking steps, final weight, number of servings and estimated nutrition. Let users fork a recipe, change oil or salt, resize the batch and save leftovers. Reject circular recipes.
+- **Personal foods and dishes** accept a nutrition panel per serving or per 100 g, or a calculated recipe. Require a serving mass for mass conversion. Preserve label units, brand, date and optional source. Choose one composition method per entry. Never add panel totals to ingredient totals.
+- **Supplements** have separate ingredient monographs and product labels. Record active amounts, chemical forms, elemental amounts where stated, serving size, units per serving, frequency, actual dates, reason and optional notes. Expand multivitamins into components. Show overlapping ingredients across products and fortified foods. Flag ambiguous proprietary blends. Never infer an elemental dose from compound weight alone. Do not suggest therapeutic doses or claim complete drug interaction screening.
+
+## Evidence
+
+### Starting sources
+
+| Source | Use |
+| --- | --- |
+| [NIH ODS nutrient recommendations](https://ods.od.nih.gov/HealthInformation/nutrientrecommendations.aspx) | Locate US/Canadian Dietary Reference Intakes (DRIs) and underlying National Academies reports. Pin the table and edition per nutrient |
+| [Dietary Reference Intakes, applications in dietary assessment](https://www.ncbi.nlm.nih.gov/books/NBK222891/) | Interpret individual intake and uncertainty |
+| [NIH ODS fact sheets](https://ods.od.nih.gov/factsheets/list-all/) | Nutrient forms, safety, interactions and evidence by outcome. Examples include [magnesium](https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/), [vitamin A](https://ods.od.nih.gov/factsheets/VitaminA-HealthProfessional/) and [vitamin C](https://ods.od.nih.gov/factsheets/VitaminC-HealthProfessional/) |
+| [USDA FoodData Central](https://fdc.nal.usda.gov/data-documentation/) | Composition and portions. Keep dataset type, release, FDC ID and individual nutrient identifiers |
+| [USDA retention factors, release 6](https://www.ars.usda.gov/ARSUserFiles/80400525/Data/retn/retn06.pdf) | Method-specific estimates where applicable. Document the age and limits of these factors |
+| [FAO/INFOODS](https://www.fao.org/infoods/en/) | Locate and evaluate regional tables and food matching methods. Check redistribution rights for each dataset |
+
+These are starting points. A link to a general site alone cannot substantiate an individual value.
+
+### Publication workflow
+
+1. Capture source ID, title, author or issuing body, URL or DOI, edition, publication and access dates, exact table, page or food ID, region, license and reuse conditions. Keep a checksum for imported releases. Only bundle permitted material.
+2. Normalize data reproducibly. Preserve original values, units, sample descriptions, conversion rules and missing-value codes. Generate a diff against the last release. Investigate changed limits, unit shifts and outliers before publishing.
+3. Attach citations to claims, numerical cells and calculation rules. Write original explanations. Prefer official standards for targets, analytical data for foods and systematic reviews or guidelines for health claims. Explain disagreements and distinguish observational associations from causal findings.
+4. Track draft, verified against source, independently reviewed and retired states. Require qualified nutrition review for clinical claims and safety rules before public activation. Display actual reviewer credentials and dates only after review. Keep unreviewed content out of public recommendations.
+5. Publish a versioned offline bundle, source index, known limitations, corrections log and next review date. Check for updates quarterly and reassess promptly on safety changes. Preserve historical calculations and offer an explicit recalculation preview after updates.
+
+## Calculations
+
+### Reference rules
+
+Proposed first population is generally healthy adults aged 19+ using explicitly labeled US/Canadian DRIs. This gives the first implementation one consistent reference system. Regional food data and reference standards are independent. Add other authorities as separate selectable packs after review. Never mix limits silently.
+
+- Collect the minimum age band, applicable sex category and life stage required by the chosen tables. Allow totals without a profile. Children, pregnancy, lactation, clinical diets and other unsupported cases get totals and educational information only until their rules are validated. Never fall back to a generic adult target.
+- Store nutrient, form, population, authority, edition, unit, value or range, time basis, source inclusion rules, evidence ID and review status for each rule. Reject ambiguous matches.
+- Use the Recommended Dietary Allowance (RDA) as a planning goal. A lower estimate does not diagnose deficiency. An Adequate Intake (AI) has different evidence. Falling below it cannot establish inadequacy. Keep Estimated Average Requirements (EARs) out of individual pass/fail scoring.
+- Use Acceptable Macronutrient Distribution Ranges (AMDRs) as percentages of energy where supported. Keep chronic disease risk reduction guidance distinct from a Tolerable Upper Intake Level (UL). Label Daily Values on packaging separately. Add individualized energy estimates only with validated equations and required inputs.
+- A UL concerns usual daily intake. It is neither a goal nor an acute poisoning threshold. Show above-limit days and sustained patterns separately. “No established UL” means uncertainty. Never display an unlimited safe range.
+- Evaluate adequacy and upper limits independently. For example, count dietary magnesium toward intake while applying the US supplemental magnesium UL to eligible supplement and medication sources. Identify untracked medication intake as a limitation. For vitamin A, separate preformed vitamin A from carotenoids for UL evaluation. If a required form is unknown, mark that comparison incomplete.
+
+### From portion to week
+
+1. Resolve the dated entry to its immutable food, recipe or product revision. Convert quantities to edible grams or labeled servings. Use food-specific weights for cups, spoons and pieces. Require density for volume-to-mass conversion. Never apply refuse twice.
+2. Compute **amount = edible grams × amount per 100 g / 100** or scale by labeled servings. Normalize mg, µg and g using decimal arithmetic. Require nutrient- and form-specific rules for IU, retinol activity equivalents and dietary folate equivalents. Prevent double counting totals and their components.
+3. Prefer a matching analyzed cooked food. For an ingredient-based estimate, multiply each raw nutrient amount by a documented retention fraction for the food and method. Sum retained amounts and additions, accounting for discarded liquids and absorbed oil once. Divide by measured final edible batch weight and multiply by serving weight. Never apply retention again to cooked data. Flag unmatched factors and unknown yield. Do not invent precision.
+4. Store each contribution with nutrient, form, origin, source and confidence. Distinguish measured zero, trace, unknown and estimated values. Show known subtotals with missing contributors. A missing nutrient must never silently become zero.
+5. For each date and report type, sum contributions and run applicable upper rules even on partial days. If the known amount already exceeds a limit, preserve the warning. Otherwise missing relevant data prevents reassurance. Offer an expandable list of contributors.
+6. Show seven-day known total, daily values, highest day, days above applicable guidance and completion count. For a complete week use total / 7. Otherwise show the average over explicitly complete days with its denominator, or no average when none qualify. Exclude partial days from that average. Mark nutrient gaps independently and suppress definitive adequacy judgments.
+7. Show estimates with appropriate rounding only at display time. Explain that a short record cannot establish habitual intake, deficiency or toxicity. For suspected overdose direct users to immediate local professional help without waiting for a weekly report.
+
+### Worked example
+
+Illustrative numbers for arithmetic tests only. A raw 200 g batch contains 20 mg of a nutrient. At 80% retention, 16 mg remains. If the cooked batch weighs 120 g, it contains 13.33 mg per 100 g, up from 10 mg per 100 g raw. A 60 g serving provides 8 mg. The concentration increased while the batch lost 4 mg. Show both perspectives in the cooking comparison.
+
+## Architecture
+
+Proposed stack is TypeScript, React, Vite and a progressive web app (PWA). Use static hosting with an offline cache after first load. Keep business logic portable to native clients. No server, accounts, cloud synchronization or database in this release.
+
+| Proposed location | Responsibility |
+| --- | --- |
+| apps/web | Accessible responsive screens, routing, service worker, platform integration |
+| packages/domain | Types, unit conversions, recipe math, schedules, aggregation, reference selection and explanations. No browser dependencies |
+| packages/catalog | Read-only versioned food data, articles, references, search index, validation schemas and locale files |
+| packages/application | Use cases, storage interfaces, commands, undo, imports, migrations and reporting |
+| packages/adapters | In-memory test implementation and browser localStorage adapter. Future SQLite or authenticated HTTP adapter |
+| tools/import | Offline source transforms, licensing checks, quality reports, bundle creation and change review |
+| tests | Hand-calculated fixtures, adapter contracts, integration, browser, offline and accessibility tests |
+
+### Data boundaries
+
+- Catalog entities include Nutrient, NutrientForm, Article, Claim, Source, ReferenceRule, FoodRevision, Portion, NutrientValue, RetentionFactor, RecipeRevision and SupplementRevision. All have stable IDs. References resolve to specific immutable revisions.
+- Personal data includes profile, custom records, favorites, meal entries, schedules, day completion and settings. Entries store local calendar date, occasion, quantity, unit, state, revision, optional plan link and a compact snapshot of resolved contributions for history. Keep timestamps for edits separately from meal dates.
+- Bundle catalog assets outside localStorage. Cache by release and load detail pages on demand. Validate the full replacement bundle before switching versions. Retain the previous working version on failed updates.
+- Inject asynchronous repositories at startup. A minimal contract for a small personal dataset follows. The domain supplies validated types.
+
+```ts
+interface PersonalStore {
+  load(): Promise<VersionedState | null>
+  commit(expectedRevision: number | null, next: PersonalState): Promise<VersionedState>
+  clear(expectedRevision: number): Promise<void>
+}
+```
+
+- Start with one namespaced, schema-versioned JSON document. Validate before and after migration, preserve a recoverable backup before upgrades and handle unavailable storage, quota errors and corrupt imports explicitly. Never report an unsuccessful write as saved. Detect stale revisions, coordinate tab writes where supported and warn on conflicts. localStorage alone cannot guarantee cross-tab transactions.
+- Offer versioned JSON export, validated restore with preview, readable CSV summaries and confirmed deletion including backups. Treat imported text as untrusted. Explain browser clearing, device sharing and lack of built-in encryption. Avoid personal analytics and third-party scripts. Keep personal data out of logs and public source control.
+- Run the same contract suite against every adapter. A native app can reuse the domain and application packages with device storage. A future HTTP adapter will require a separate backend with authentication, authorization, transactions, retention policies and conflict handling.
+
+## Milestones
+
+All milestones are pending. Implement in order. At each handoff update this table with status, commit, tests run, unresolved evidence gaps and the next task.
+
+| ID | Deliverable | Exit check |
+| --- | --- | --- |
+| M1 | Working offline path from article to weekly report | Complete the first sprint below on desktop and phone |
+| M2 | Nutrient atlas and editorial tools | Cover the nutrient groups above, validate every citation and rule, show coverage and block unreviewed safety claims |
+| M3 | Food explorer and personal foods | Target 150 verified single-food records across groups, including regional staples. Search aliases, compare portions, save a custom label and restore it from export |
+| M4 | Full planner and insights | Implement recurring meals, plan versus actual, daily peaks, contribution breakdown, swaps, history, undo and incomplete-day handling |
+| M5 | Recipe builder and dish collection | Target 20 documented recipes including South Asian variants. Fork, scale, change preparation and verify batch and serving calculations |
+| M6 | Supplement reference and logging | Enter a multivitamin and a single product. Detect overlap, handle unknown forms and show separate food and supplemental totals |
+| M7 | Public release review | Complete independent nutrition review, accessibility and offline checks, recovery drills, privacy review and catalog audit. Publish limitations and changelog |
+| Later | Expansion | Additional country standards, life stages, languages, shopping lists, native storage, optional backend sync and barcode lookup with provenance |
+
+The numeric catalog goals are provisional. Only count records that pass validation. Do not pad coverage with guesses.
+
+### First sprint
+
+1. Scaffold the workspace, strict TypeScript, formatting, unit tests and CI. Record stack decisions. Add schema validation and source fixtures before building charts.
+2. Build six representative articles for protein, carbohydrate, fat, vitamin C, iron and magnesium. Source 12 foods including a raw/cooked pair, a pulse, fruit, grain, dairy and an egg. Use synthetic rules only inside tests. Keep pending clinical comparisons disabled.
+3. Implement food search, article links, portion selection, add/edit/remove, a seven-day planned view, daily totals and source drill-down. Implement the memory and localStorage adapters, export and restore.
+4. Demo adding a food from an article, changing a portion, verifying the new daily and weekly numbers, reloading offline, restoring an export and tracing the result back to source data.
+
+## Acceptance tests
+
+| Scenario | Expected outcome |
+| --- | --- |
+| 150 g at 8 mg per 100 g, repeated on three days | 12 mg each time and 36 mg total. With three complete days and four blank days, show 12 mg per complete day and 3/7 coverage |
+| Seven complete days, one large supplement dose | Show the actual dose on its day and preserve the applicable daily flag even when the mean is low |
+| 300 mg food magnesium and 100 mg supplemental magnesium | 400 mg known total and 100 mg evaluated against the supplemental limit, assuming no other eligible sources |
+| Vitamin A from mixed forms without a breakdown | Keep valid total information and mark preformed exposure unresolved |
+| Missing iodine in a custom meal | List the missing food and known subtotal. No false zero or definitive low-intake label |
+| Worked cooking example above | 8 mg per serving. A cooked food entered directly gets no second retention adjustment |
+| Two tablets per serving, one tablet taken | Count half the listed serving. Unknown active amounts remain unknown |
+| Planned breakfast confirmed at a different weight | Actual report counts only the consumed weight. Plan stays available for comparison |
+| Out-of-range profile, no UL or incomplete rule | Show the specific reason the comparison is unavailable |
+| Recipe edited after logging, catalog updated or time zone changed | Historical amount and meal date stay stable |
+| Quota failure, conflicting tabs, malformed backup or failed migration | No silent overwrite or false success. Offer recovery and export |
+| Narrow phone, keyboard only, reduced motion and offline reload | Complete the core journey with readable explanations and no network dependency |
+
+Before merging each feature, run type checks, unit and integration tests, catalog validation and relevant browser tests. Verify calculations against independent hand examples. Record any skipped checks and the reason. The release gate applies to both content and code.
