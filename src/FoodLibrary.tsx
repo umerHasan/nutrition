@@ -183,7 +183,7 @@ export function Compare({
   );
   return (
     <>
-      <h2 id="title">Compare foods</h2>
+      <h1 id="title">Compare foods</h1>
       <div className="tabs">
         {["My portions", "Per 100 g"].map((t, i) => (
           <button
@@ -343,7 +343,7 @@ export function PersonalFood({
   }
   return (
     <form onSubmit={save} className="personal">
-      <h2 id="title">{current ? "Edit food" : "New food"}</h2>
+      <h1 id="title">{current ? "Edit food" : "New food"}</h1>
       <p>
         Copy the label in the units shown. Leave unlisted values blank. Enter 0
         only for a reported zero.

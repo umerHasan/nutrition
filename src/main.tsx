@@ -8,7 +8,10 @@ import {
   type Mode,
 } from "./planner.ts";
 import { createRoot } from "react-dom/client";
-import { useState, useEffect, useRef, type ReactNode } from "react";
+import { useState, useEffect, useLayoutEffect } from "react";
+import { Builder, RecipeInfo } from "./Recipes.tsx";
+import { dishes } from "./domain.ts";
+import { retention } from "./articles.ts";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -19,7 +22,7 @@ import {
   Apple,
   ChevronLeft,
   ChevronRight,
-  X,
+
   Plus,
   Trash2,
   Download,
@@ -107,36 +110,54 @@ function pretty(
 ) {
   return new Date(d + "T12:00:00").toLocaleDateString("en-GB", options);
 }
-function Modal({
-  children,
-  close,
-}: {
-  children: ReactNode;
-  close: () => void;
-}) {
-  const dialog = useRef<HTMLDialogElement>(null);
+type Context = {
+  edit?: string; log?: string; swap?: string; mode?: Mode; focus?: Key;
+  initial?: { unit: string; qty: string };
+};
+function currentRoute() {
+  return { path: location.hash.slice(2) || "nutrients",
+    context: (history.state?.context ?? {}) as Context };
+}
+function useRoute() {
+  const [route, setRoute] = useState(currentRoute);
+  function go(path: string, context: Context = {}, replace = false) {
+    history.replaceState({...history.state, y: window.scrollY}, "");
+    const state = {context, inside: !replace || history.state?.inside, y:0};
+    history[replace ? "replaceState" : "pushState"](state, "", "#/" + path);
+    setRoute(currentRoute());
+  }
   useEffect(() => {
-    const d = dialog.current!;
-    d.showModal();
-    return () => d.close();
+    history.scrollRestoration = "manual";
+    const sync = () => setRoute(currentRoute());
+    function follow(e: MouseEvent) {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.target instanceof Element && e.target.closest('a[href^="#/"]');
+      if (link) { e.preventDefault(); go(link.getAttribute("href")!.slice(2)); }
+    }
+    document.addEventListener("click", follow);
+    window.addEventListener("popstate", sync);
+    window.addEventListener("hashchange", sync);
+    return () => {
+      document.removeEventListener("click", follow);
+      window.removeEventListener("popstate", sync);
+      window.removeEventListener("hashchange", sync);
+    };
   }, []);
-  return (
-    <dialog
-      ref={dialog}
-      aria-labelledby="title"
-      onCancel={close}
-      onClick={(e) => {
-        if (e.target === dialog.current) close();
-      }}
-    >
-      <div className="inside">
-        <button className="round close" aria-label="Close" onClick={close}>
-          <X />
-        </button>
-        {children}
-      </div>
-    </dialog>
-  );
+  useLayoutEffect(()=>{
+    const heading = document.querySelector<HTMLElement>("main h1");
+    if (heading) {
+      document.title = heading.textContent + " · Nourish";
+      heading.tabIndex = -1;
+      heading.focus({preventScroll:true});
+    } else document.title = "Nourish";
+    window.scrollTo(0, history.state?.y ?? 0);
+  }, [route]);
+  return {...route,go};
+}
+function jump(id:string) {
+  const section = document.getElementById(id);
+  if (section instanceof HTMLDetailsElement) section.open = true;
+  section?.scrollIntoView({block:"start"});
 }
 function FoodRows({
   list,
@@ -217,7 +238,7 @@ function Editor({
   entry,
   save,
   remove,
-  back,
+
   error,
 }: {
   initial?: { qty: string; unit: string };
@@ -233,7 +254,7 @@ function Editor({
   entry?: Entry;
   save: (e: Entry, mode: Mode, future: boolean) => void;
   remove: (future: boolean) => void;
-  back?: () => void;
+
   error: string;
 }) {
   const [target, setTarget] = useState<Mode>(logging ? "Eaten" : mode);
@@ -278,14 +299,15 @@ function Editor({
 
   return (
     <>
-      {back && (
-        <button className="link" onClick={back}>
-          <ChevronLeft />
-          Back
-        </button>
-      )}
-      <h2 id="title">{f.name}</h2>
+      <h1 id="title">{f.name}</h1>
       <p>{f.description}</p>
+      <div className="indexlinks">
+        <button onClick={()=>jump("portion")}>Portion</button>
+        <button onClick={()=>jump("nutrition")}>Nutrition</button>
+        <button onClick={()=>jump("source")}>Sources</button>
+      </div>
+      {f.recipe && <RecipeInfo food={f} labels={plan.labels}/>}
+      <h3 id="portion">Your portion</h3>
       {logging && (
         <p>Log the amount you ate. The planned portion stays unchanged.</p>
       )}
@@ -302,10 +324,10 @@ function Editor({
           ))}
         </div>
       )}
-      {f.label && !entry && !logging && !swap && (
+      {f.label && !f.label.archived && !entry && !logging && !swap && (
         <div className="inline-actions">
-          <button onClick={manage}>Edit food</button>
-          <button onClick={archive}>Archive food</button>
+          {!f.recipe && <button onClick={manage}>Edit food</button>}
+          <button onClick={archive}>{f.recipe ? "Archive dish" : "Archive food"}</button>
         </div>
       )}
       {f.aliases.includes("proxy") && (
@@ -422,7 +444,7 @@ function Editor({
         <p>Moving this item separates it from future repeats.</p>
       )}
       {swap && valid && <SwapPreview plan={plan} old={swap} draft={draft} />}
-      <div className="between">
+      <div className="between" id="nutrition">
         <h3>{basis ? "Per 100 g" : "In this portion"}</h3>
         <button className="link" onClick={() => setBasis(!basis)}>
           <Scale size={16} />
@@ -432,7 +454,7 @@ function Editor({
       <div className="values">
         {(more ? order : order.slice(0, 7)).map((k) => (
           <div key={k}>
-            {articles[k].name}
+            <a href={"#/nutrient/"+k}>{articles[k].name}</a>
             <b>
               {f.per100[k] === undefined || (!valid && !basis)
                 ? "—"
@@ -448,9 +470,9 @@ function Editor({
       >
         {more ? "Show less" : "All " + nutrients.length + " measures"}
       </button>
-      <details>
+      <details id="source">
         <summary>Source & calculation</summary>
-        {f.label ? (
+        {f.recipe ? <p>Open each ingredient above for its source. Batch totals are divided by servings or scaled by finished weight. Missing values stay unknown. Only selected raw spinach methods adjust supported nutrients using <a href={retention}>USDA retention factors, release 6</a>. Other cooking losses and changes in water content are unadjusted.</p> : f.label ? (
           <>
             <p>
               Personal label · {f.label.date} ·{" "}
@@ -567,38 +589,56 @@ function App() {
     useState<Awaited<ReturnType<typeof store.load>>>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
-  const [page, setPage] = useState<"Explore" | "My week">("Explore");
+  const {path,context,go} = useRoute();
+  const [kind,id,second] = path.split("/");
+  const detail = !["week","nutrients","foods","dishes"].includes(kind);
+  const page = kind==="week" || context.mode ? "My week" : "Explore";
+  const [lastTab, setTab] = useState("Nutrients");
+  const tab = kind==="foods" ? "Foods" : kind==="dishes" ? "Dishes" : "Nutrients";
+  useEffect(()=>{if(!detail && kind!=="week") setTab(tab)},[detail,kind,tab]);
+  const [zero, askZero] = useState("");
+  const [confirmation, confirmAction] = useState("");
+  useEffect(()=>{confirmAction("");askZero("")},[path]);
   const [day, setDay] = useState(localDate());
-  const [tab, setTab] = useState("Nutrients");
+
   const [q, setQ] = useState("");
-  const [picker, setPicker] = useState(false);
+  const picker = kind === "picker";
   const [query, setQuery] = useState("");
-  const [article, read] = useState<Topic>();
+  const article = kind === "nutrient" ? topics.find(k=>k===id) : undefined;
   const [group, setGroup] = useState("");
   const [reportGroup, setReportGroup] = useState("");
-  const [custom, customize] = useState<Label | null | undefined>();
-  const [initial, setInitial] = useState<{ unit: string; qty: string }>();
-  const [compare, setCompare] = useState<Food[]>();
-  const [food, pick] = useState<Food>();
-  const [entry, edit] = useState<Entry>();
-  const [backup, setBackup] = useState(false);
+
   const [preview, setPreview] = useState<Plan>();
   const [message, setMessage] = useState("");
   const plan = snapshot?.plan ?? empty;
   const [mode, setMode] = useState<Mode>("Planned");
-  const [logging, setLogging] = useState<Entry>();
-  const [swap, setSwap] = useState<Entry>();
-  const [editingMode, setEditingMode] = useState<Mode>();
+  const editingMode = context.mode;
+  const entry = view(plan, editingMode ?? mode).entries.find(e=>e.id===context.edit);
+  const logging = plan.entries.find(e=>e.id===context.log);
+  const swap = view(plan,editingMode ?? mode).entries.find(e=>e.id===context.swap);
   type Checkpoint = { plan: Plan; day: string; mode: Mode };
   const [undos, setUndos] = useState<Checkpoint[]>([]);
   const [redos, setRedos] = useState<Checkpoint[]>([]);
   const active = view(plan, mode);
 
-  const available = [
-    ...plan.labels.filter((l) => !l.archived).map(fromLabel),
-    ...foods,
-  ];
-  const findFood = (q: string) => searchFoods(available, q);
+  const personal = plan.labels.map(fromLabel);
+  const activeFoods = personal.filter(f=>!f.label?.archived);
+  const available = [...activeFoods.filter(f=>!f.recipe), ...foods];
+  const recipes = [...activeFoods.filter(f=>f.recipe), ...dishes];
+  const record = (value:string) => [...personal,...foods,...dishes].find(f=>String(f.id)===value);
+  const selectedRecord = record(id);
+  const food = kind === (selectedRecord?.recipe ? "dish":"food") ? selectedRecord : undefined;
+  const custom = kind === "label" ? id === "new" ? null : !selectedRecord?.recipe ? selectedRecord?.label : undefined : undefined;
+  const other = record(second);
+  const compare = kind==="compare" && selectedRecord && other ? [selectedRecord,other] : undefined;
+  const findFood = (q: string) => searchFoods([...available,...recipes], q);
+  function pick(f:Food, ctx:Context = picker ? context : article && tracked(article) ? {focus:article} : {}) {
+    go((f.recipe?"dish/":"food/")+f.id,ctx);
+  }
+  function openPicker(old?:Entry) {
+    setQuery("");
+    go("picker",{swap:old?.id,mode});
+  }
   useEffect(() => {
     store
       .load()
@@ -612,20 +652,9 @@ function App() {
         ),
       );
   }, []);
-  function close() {
-    setLogging(undefined);
-    setSwap(undefined);
-    setEditingMode(undefined);
-    customize(undefined);
-    setCompare(undefined);
-    setInitial(undefined);
-    pick(undefined);
-    read(undefined);
-    edit(undefined);
-    setPicker(false);
-    setBackup(false);
-    setPreview(undefined);
-    setQuery("");
+  function back() {
+    if(history.state?.inside) history.back();
+    else go(kind==="recipe" || kind==="dish" ? "dishes" : kind==="food" || kind==="label" || kind==="compare" ? "foods" : picker ? "week" : "nutrients",{},true);
   }
   async function save(
     next: Plan,
@@ -647,10 +676,9 @@ function App() {
       setMode(target);
       setSnapshot(result);
       setError("");
-      close();
       if (date) {
         setDay(date);
-        setPage("My week");
+        if (kind!=="week") go("week",{},true);
       }
       return true;
     } catch (e) {
@@ -671,9 +699,9 @@ function App() {
     .sort((a, b) => occasions.indexOf(a.meal) - occasions.indexOf(b.meal));
   const complete = active.complete.includes(day);
   const ks = search(q, group);
-  const matches = findFood(q);
+  const matches = searchFoods(available,q);
   function show(k: Topic) {
-    read(k);
+    go("nutrient/"+k);
   }
   return (
     <>
@@ -682,7 +710,7 @@ function App() {
           <button
             className="brand"
             onClick={() => {
-              setPage("Explore");
+              go("nutrients");
               setQ("");
               setTab("Nutrients");
               setGroup("");
@@ -695,7 +723,7 @@ function App() {
             <button
               key={p}
               aria-pressed={page === p}
-              onClick={() => setPage(p)}
+              onClick={() => go(p==="Explore" ? lastTab.toLowerCase() : "week")}
             >
               {i ? <CalendarDays /> : <BookOpen />}
               {p}
@@ -705,7 +733,7 @@ function App() {
             className="data"
             aria-label="My data"
             onClick={() => {
-              setBackup(true);
+              go("data"); setPreview(undefined);
               setMessage("");
             }}
           >
@@ -714,7 +742,7 @@ function App() {
           </button>
         </nav>
       </header>
-      <main>
+      {!detail && <main>
         {error && <p role="alert">{error}</p>}
         {page === "Explore" ? (
           <>
@@ -741,23 +769,23 @@ function App() {
                 <SearchBox
                   q={q}
                   set={setQ}
-                  placeholder="Search nutrients or foods"
+                  placeholder={tab==="Dishes"?"Search dishes":"Search nutrients or foods"}
                 />
               </div>
               <div className="tabs">
-                {["Nutrients", "Foods"].map((t, i) => (
+                {["Nutrients", "Foods","Dishes"].map((t, i) => (
                   <button
                     key={t}
                     aria-pressed={tab === t}
                     onClick={() => {
-                      setTab(t);
+                      go(t.toLowerCase());
                       setGroup("");
                       setQ("");
                     }}
                   >
                     {i ? <Apple /> : <Atom />}
                     {t}
-                    <small>{i ? available.length : topics.length}</small>
+                    <small>{i===2 ? recipes.length : i ? available.length : topics.length}</small>
                   </button>
                 ))}
                 {tab === "Nutrients" && <Filter value={group} set={setGroup} />}
@@ -781,13 +809,17 @@ function App() {
                   ))}
                 </div>
               )}
-              {tab === "Foods" ? (
+              {tab==="Dishes" ? <>
+                <div className="between"><h2>Recipe collection</h2><button className="primary" onClick={()=>go("recipe/new")}>New recipe</button></div>
+                <p>Browse by dish, adjust a batch or plan a serving. Finished weights are estimates.</p>
+                <FoodRows list={searchFoods(recipes,q)} pick={pick}/>
+              </> : tab === "Foods" ? (
                 <Library
                   list={available}
                   query={q}
                   pick={pick}
-                  compare={setCompare}
-                  create={() => customize(null)}
+                  compare={pair=>go("compare/"+pair.map(f=>f.id).join("/"))}
+                  create={() => go("label/new")}
                 />
               ) : (
                 q &&
@@ -804,7 +836,7 @@ function App() {
           <>
             <div className="between">
               <h2>My week</h2>
-              <button className="primary" onClick={() => setPicker(true)}>
+              <button className="primary" onClick={() => openPicker()}>
                 <Plus />
                 Add food
               </button>
@@ -870,21 +902,9 @@ function App() {
                   selected={selected}
                   plan={plan}
                   save={save}
-                  edit={(e) => {
-                    edit(e);
-                    pick(foodFor(e.food, plan.labels));
-                  }}
-                  log={(e) => {
-                    if (e.planId) {
-                      edit(e);
-                      setEditingMode("Eaten");
-                    } else setLogging(e);
-                    pick(foodFor(e.food, plan.labels));
-                  }}
-                  swap={(e) => {
-                    setSwap(e);
-                    setPicker(true);
-                  }}
+                  edit={e=>pick(foodFor(e.food,plan.labels),{edit:e.id,mode})}
+                  log={e=>pick(foodFor(e.food,plan.labels),e.planId?{edit:e.id,mode:"Eaten"}:{log:e.id,mode})}
+                  swap={openPicker}
                 />
                 {!selected.length && (
                   <p>
@@ -898,17 +918,17 @@ function App() {
                     type="checkbox"
                     checked={complete}
                     onChange={() => {
-                      if (
-                        !complete &&
-                        !selected.length &&
-                        !confirm("Confirm a complete day with zero intake?")
-                      )
-                        return;
+                      if(!complete && !selected.length) return askZero(day+mode);
                       save(toggleComplete(plan, mode, day));
                     }}
                   />
                   Mark day complete
                 </label>
+                {zero===day+mode && !selected.length && <div className="batch">
+                  Mark this day complete with zero intake?
+                  <button onClick={()=>{askZero("");save(toggleComplete(plan,mode,day))}}>Confirm zero intake</button>
+                  <button onClick={()=>askZero("")}>Cancel</button>
+                </div>}
               </section>
               <Insights plan={plan} day={day} mode={mode} go={setDay} />
               <section className="estimates">
@@ -981,18 +1001,22 @@ function App() {
           USDA SR Legacy · Educational estimates only. Nutrient guides await
           independent review.
         </footer>
-      </main>
-      {(food ||
-        article ||
-        picker ||
-        backup ||
-        custom !== undefined ||
-        compare) && (
-        <Modal
-          key={custom !== undefined ? "form" : (food?.id ?? "panel")}
-          close={close}
-        >
-          {custom !== undefined ? (
+      </main>}
+      {detail && (
+        <main className="inside reference" key={path}>
+          <div className="trail">
+            <button aria-label="Back" onClick={back}><ChevronLeft/> Back</button>
+            <a href={article?"#/nutrients":food?.recipe || kind==="recipe"?"#/dishes":picker?"#/week":"#/foods"}>
+              {article?"Nutrient guide":food?.recipe || kind==="recipe"?"Dishes":picker?"My week":"Food library"}
+            </a>
+          </div>
+          {!ready && !error ? <p>Loading…</p> : kind==="recipe" && (id==="new" || selectedRecord?.recipe) ? <>
+            <Builder base={selectedRecord} pantry={available} labels={plan.labels} submit={v=>{
+              const next = updateLabel(plan,v,selectedRecord?.label?.archived ? undefined : selectedRecord?.label?.id);
+              save(next).then(ok=>{if(ok){setTab("Dishes");setQ("");go("dish/"+next.labels[0].id,{},true)}});
+            }}/>
+            {error && <p role="alert">{error}</p>}
+          </> : custom !== undefined ? (
             <PersonalFood
               error={error}
               current={custom ?? undefined}
@@ -1002,67 +1026,54 @@ function App() {
                   if (ok) {
                     setTab("Foods");
                     setQ("");
-                    pick(fromLabel(next.labels[0]));
+                    go("food/"+next.labels[0].id,{},true);
                   }
                 });
               }}
             />
           ) : food ? (
+            <>
             <Editor
               plan={plan}
               mode={editingMode ?? (page === "Explore" ? "Planned" : mode)}
               logging={logging}
               swap={swap}
-              focus={article && tracked(article) ? article : undefined}
-              initial={initial}
+              focus={context.focus}
+              initial={context.initial}
               f={food}
-              manage={() => customize(food.label)}
-              archive={() => {
-                if (
-                  confirm(
-                    "Archive this food? Existing meals will keep their values.",
-                  )
-                )
-                  save({
-                    ...plan,
-                    labels: plan.labels.map((l) =>
-                      l.id === food.id ? { ...l, archived: true } : l,
-                    ),
-                  });
-              }}
+              manage={() => go("label/"+food.id)}
+              archive={() => confirmAction("archive")}
               entry={entry}
               day={day}
-              back={
-                article || picker || compare ? () => pick(undefined) : undefined
-              }
+
               error={error}
-              remove={(future) => {
-                if (
-                  entry &&
-                  confirm(
-                    future
-                      ? "Remove this and all following occurrences?"
-                      : "Remove this entry?",
-                  )
-                )
-                  save(removeItem(plan, editingMode ?? mode, entry, future));
-              }}
+              remove={future => confirmAction(future ? "series":"remove")}
               save={(e, target, future) =>
                 save(put(plan, target, e, future), e.day, target)
               }
             />
+            {confirmation && <section className="batch">
+              <p>{confirmation==="archive" ? "Archive this item? Existing meals keep their values." : confirmation==="series" ? "Remove this and all following occurrences?" : "Remove this entry?"}</p>
+              <button onClick={()=>{
+                if(confirmation==="archive") {
+                  save({...plan,labels:plan.labels.map(l=>l.id===food.id?{...l,archived:true}:l)}).then(ok=>{if(ok) go(food.recipe?"dishes":"foods",{},true)});
+                } else if(entry) save(removeItem(plan,editingMode ?? mode,entry,confirmation==="series"),day,editingMode ?? mode);
+              }}>Confirm</button>
+              <button onClick={()=>confirmAction("")}>Cancel</button>
+            </section>}
+            </>
           ) : compare ? (
             <Compare
               pair={compare}
               pick={(f, unit, qty) => {
-                setInitial({ unit, qty });
-                pick(f);
+                pick(f,{initial:{unit,qty}});
               }}
             />
           ) : article ? (
             <>
               <Icon k={article} />
               <Guide id={article} />
+              
               {tracked(article) &&
                 available.some((f) => (f.per100[article] ?? 0) > 0) && (
                   <FoodRows list={available} pick={pick} k={article} />
@@ -1070,17 +1081,17 @@ function App() {
             </>
           ) : picker ? (
             <>
-              <h2 id="title">
+              <h1 id="title">
                 {swap
                   ? "Swap " + foodFor(swap.food, plan.labels).name
                   : "Add food"}
-              </h2>
+              </h1>
               <SearchBox q={query} set={setQuery} placeholder="Search foods" />
               <FoodRows list={findFood(query)} pick={pick} />
             </>
-          ) : (
+          ) : kind==="data" ? (
             <>
-              <h2 id="title">My data</h2>
+              <h1 id="title">My data</h1>
               <p>
                 {plan.entries.length} planned portions · {plan.eaten.length}{" "}
                 eaten portions · {plan.labels.filter((l) => !l.archived).length}{" "}
@@ -1157,8 +1168,8 @@ function App() {
               <p role="status">{message}</p>
               {error && <p role="alert">{error}</p>}
             </>
-          )}
-        </Modal>
+          ) : <><h1>Page unavailable</h1><p>Check the link. Personal items are only available in the browser where they were saved or restored.</p></>}
+        </main>
       )}
     </>
   );

@@ -78,8 +78,8 @@ test("repeat selected weekdays, change future portions, skip and copy", async ({
 test("preview swap before committing then undo and redo", async ({ page }) => {
   await setup(page);
   await button(page, "Swap").click();
-  await page.getByRole("dialog").getByRole("searchbox").fill("banana");
-  await page.locator("dialog .row").first().click();
+  await page.locator(".reference").getByRole("searchbox").fill("banana");
+  await page.locator(".reference .row").first().click();
   await expect(page.locator(".swapbox")).toContainText("94.64");
   await expect(page.locator(".swapbox")).toContainText("105.02");
   await button(page, "Apply swap").click();

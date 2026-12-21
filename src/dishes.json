@@ -1,0 +1,828 @@
+[
+  {
+    "id": 810001,
+    "name": "Chicken biryani",
+    "category": "Rice · بریانی",
+    "servings": 4,
+    "yieldGrams": 1180,
+    "steps": "Soften the sliced onion in oil with cumin, ginger and garlic. Cook down the tomato with the chili and salt. Fold in yogurt and shredded cooked chicken, layer with cooked rice and steam together. Finish with mint.",
+    "ingredients": [
+      {
+        "food": 168878,
+        "qty": 4,
+        "unit": "cup"
+      },
+      {
+        "food": 171477,
+        "qty": 2,
+        "unit": "cup chopped"
+      },
+      {
+        "food": 170000,
+        "qty": 1,
+        "unit": "medium onion"
+      },
+      {
+        "food": 170457,
+        "qty": 1,
+        "unit": "medium tomato"
+      },
+      {
+        "food": 171284,
+        "qty": 0.5,
+        "unit": "cup"
+      },
+      {
+        "food": 171413,
+        "qty": 2,
+        "unit": "tbsp"
+      },
+      {
+        "food": 170923,
+        "qty": 1,
+        "unit": "tsp"
+      },
+      {
+        "food": 169231,
+        "qty": 1,
+        "unit": "tsp"
+      },
+      {
+        "food": 169230,
+        "qty": 3,
+        "unit": "clove"
+      },
+      {
+        "food": 170932,
+        "qty": 0.5,
+        "unit": "tsp"
+      },
+      {
+        "food": 173468,
+        "qty": 0.75,
+        "unit": "tsp"
+      },
+      {
+        "food": 173475,
+        "qty": 12,
+        "unit": "leaf"
+      }
+    ]
+  },
+  {
+    "id": 810002,
+    "name": "Dal chawal",
+    "category": "Rice · دال چاول",
+    "servings": 2,
+    "yieldGrams": 680,
+    "steps": "Warm the cooked lentils with turmeric, tomato and salt. Fry cumin and garlic in oil, pour over the dal and serve with the cooked rice.",
+    "ingredients": [
+      {
+        "food": 172421,
+        "qty": 1.5,
+        "unit": "cup"
+      },
+      {
+        "food": 168878,
+        "qty": 2,
+        "unit": "cup"
+      },
+      {
+        "food": 170457,
+        "qty": 1,
+        "unit": "medium tomato"
+      },
+      {
+        "food": 172231,
+        "qty": 0.5,
+        "unit": "tsp"
+      },
+      {
+        "food": 170923,
+        "qty": 1,
+        "unit": "tsp"
+      },
+      {
+        "food": 171413,
+        "qty": 2,
+        "unit": "tsp"
+      },
+      {
+        "food": 169230,
+        "qty": 2,
+        "unit": "clove"
+      },
+      {
+        "food": 173468,
+        "qty": 0.25,
+        "unit": "tsp"
+      }
+    ]
+  },
+  {
+    "id": 810003,
+    "name": "Chana chaat",
+    "category": "Street food · چنا چاٹ",
+    "servings": 3,
+    "yieldGrams": 610,
+    "steps": "Dice the potato, tomato and onion. Toss with the chickpeas, lemon juice, chili and crushed toasted cumin. Fold in the coriander just before serving.",
+    "ingredients": [
+      {
+        "food": 173757,
+        "qty": 2,
+        "unit": "cup"
+      },
+      {
+        "food": 170438,
+        "qty": 1,
+        "unit": "potato"
+      },
+      {
+        "food": 170457,
+        "qty": 1,
+        "unit": "medium tomato"
+      },
+      {
+        "food": 170000,
+        "qty": 0.25,
+        "unit": "medium onion"
+      },
+      {
+        "food": 167747,
+        "qty": 1,
+        "unit": "lemon yield"
+      },
+      {
+        "food": 170932,
+        "qty": 0.25,
+        "unit": "tsp"
+      },
+      {
+        "food": 170923,
+        "qty": 0.5,
+        "unit": "tsp"
+      },
+      {
+        "food": 169997,
+        "qty": 8,
+        "unit": "sprig"
+      }
+    ]
+  },
+  {
+    "id": 810004,
+    "name": "Aloo palak",
+    "category": "Vegetables · آلو پالک",
+    "servings": 3,
+    "yieldGrams": 530,
+    "steps": "Toast cumin in oil. Add garlic, chopped tomato and turmeric. Stir-fry the spinach, then fold in cubed boiled potatoes and salt.",
+    "ingredients": [
+      {
+        "food": 168462,
+        "qty": 250,
+        "unit": "g",
+        "method": 4
+      },
+      {
+        "food": 170438,
+        "qty": 2,
+        "unit": "potato"
+      },
+      {
+        "food": 169230,
+        "qty": 2,
+        "unit": "clove"
+      },
+      {
+        "food": 170457,
+        "qty": 1,
+        "unit": "medium tomato"
+      },
+      {
+        "food": 171413,
+        "qty": 1,
+        "unit": "tbsp"
+      },
+      {
+        "food": 170923,
+        "qty": 0.5,
+        "unit": "tsp"
+      },
+      {
+        "food": 172231,
+        "qty": 0.5,
+        "unit": "tsp"
+      },
+      {
+        "food": 173468,
+        "qty": 0.25,
+        "unit": "tsp"
+      }
+    ]
+  },
+  {
+    "id": 810005,
+    "name": "Chicken karahi",
+    "category": "Main · کڑاہی",
+    "servings": 3,
+    "yieldGrams": 635,
+    "steps": "Cook chopped tomatoes in oil with ginger, garlic and chili until thick. Toss with cooked chicken, season with pepper and salt and finish with coriander.",
+    "ingredients": [
+      {
+        "food": 171477,
+        "qty": 2,
+        "unit": "breast"
+      },
+      {
+        "food": 170457,
+        "qty": 4,
+        "unit": "medium tomato"
+      },
+      {
+        "food": 169231,
+        "qty": 2,
+        "unit": "tsp"
+      },
+      {
+        "food": 169230,
+        "qty": 4,
+        "unit": "clove"
+      },
+      {
+        "food": 170497,
+        "qty": 10,
+        "unit": "g"
+      },
+      {
+        "food": 171413,
+        "qty": 2,
+        "unit": "tbsp"
+      },
+      {
+        "food": 170931,
+        "qty": 0.5,
+        "unit": "tsp ground"
+      },
+      {
+        "food": 173468,
+        "qty": 0.5,
+        "unit": "tsp"
+      },
+      {
+        "food": 169997,
+        "qty": 12,
+        "unit": "sprig"
+      }
+    ]
+  },
+  {
+    "id": 810006,
+    "name": "Matar pulao",
+    "category": "Rice · مٹر پلاؤ",
+    "servings": 3,
+    "yieldGrams": 655,
+    "steps": "Brown the onion in oil with cumin. Toss in the cooked peas and rice with salt. Cover briefly so the flavors mingle.",
+    "ingredients": [
+      {
+        "food": 168878,
+        "qty": 3,
+        "unit": "cup"
+      },
+      {
+        "food": 170420,
+        "qty": 1,
+        "unit": "cup"
+      },
+      {
+        "food": 170000,
+        "qty": 0.5,
+        "unit": "medium onion"
+      },
+      {
+        "food": 170923,
+        "qty": 1,
+        "unit": "tsp"
+      },
+      {
+        "food": 171413,
+        "qty": 1,
+        "unit": "tbsp"
+      },
+      {
+        "food": 173468,
+        "qty": 0.25,
+        "unit": "tsp"
+      }
+    ]
+  },
+  {
+    "id": 810007,
+    "name": "Whole wheat roti",
+    "category": "Flatbread · روٹی",
+    "servings": 4,
+    "yieldGrams": 180,
+    "steps": "Knead the flour with water, rest the dough, and roll four thin rounds. Cook both sides thoroughly on a hot dry pan. Weigh the finished stack for a closer estimate.",
+    "ingredients": [
+      {
+        "food": 168893,
+        "qty": 1,
+        "unit": "cup"
+      },
+      {
+        "food": 173647,
+        "qty": 85,
+        "unit": "g"
+      }
+    ]
+  },
+  {
+    "id": 810008,
+    "name": "Masala omelette",
+    "category": "Breakfast · آملیٹ",
+    "servings": 1,
+    "yieldGrams": 163,
+    "steps": "Whisk the eggs with chopped onion, tomato, chili and coriander. Coat the pan with oil and cook the mixture until set throughout.",
+    "ingredients": [
+      {
+        "food": 171287,
+        "qty": 2,
+        "unit": "large egg"
+      },
+      {
+        "food": 170000,
+        "qty": 2,
+        "unit": "tbsp chopped"
+      },
+      {
+        "food": 170457,
+        "qty": 45,
+        "unit": "g"
+      },
+      {
+        "food": 170497,
+        "qty": 4,
+        "unit": "g"
+      },
+      {
+        "food": 169997,
+        "qty": 4,
+        "unit": "sprig"
+      },
+      {
+        "food": 171413,
+        "qty": 1,
+        "unit": "tsp"
+      }
+    ]
+  },
+  {
+    "id": 810009,
+    "name": "Cucumber raita",
+    "category": "Side · رائتہ",
+    "servings": 3,
+    "yieldGrams": 400,
+    "steps": "Grate the cucumber. Stir it into the yogurt with mint, lightly toasted ground cumin and salt.",
+    "ingredients": [
+      {
+        "food": 171284,
+        "qty": 1,
+        "unit": "cup"
+      },
+      {
+        "food": 168409,
+        "qty": 0.5,
+        "unit": "cucumber"
+      },
+      {
+        "food": 173475,
+        "qty": 8,
+        "unit": "leaf"
+      },
+      {
+        "food": 170923,
+        "qty": 0.5,
+        "unit": "tsp"
+      },
+      {
+        "food": 173468,
+        "qty": 0.125,
+        "unit": "tsp"
+      }
+    ]
+  },
+  {
+    "id": 810010,
+    "name": "Kachumber",
+    "category": "Salad · کچومر",
+    "servings": 3,
+    "yieldGrams": 520,
+    "steps": "Dice cucumber, onion and tomato. Toss with lemon juice and coriander just before serving.",
+    "ingredients": [
+      {
+        "food": 168409,
+        "qty": 1,
+        "unit": "cucumber"
+      },
+      {
+        "food": 170000,
+        "qty": 0.5,
+        "unit": "medium onion"
+      },
+      {
+        "food": 170457,
+        "qty": 1,
+        "unit": "medium tomato"
+      },
+      {
+        "food": 167747,
+        "qty": 1,
+        "unit": "lemon yield"
+      },
+      {
+        "food": 169997,
+        "qty": 8,
+        "unit": "sprig"
+      }
+    ]
+  },
+  {
+    "id": 810011,
+    "name": "Mango lassi",
+    "category": "Drink · آم کی لسی",
+    "servings": 2,
+    "yieldGrams": 530,
+    "steps": "Blend ripe mango pieces with cold yogurt, milk and ground cardamom. Divide between two glasses.",
+    "ingredients": [
+      {
+        "food": 169910,
+        "qty": 1,
+        "unit": "cup pieces"
+      },
+      {
+        "food": 171284,
+        "qty": 1,
+        "unit": "cup"
+      },
+      {
+        "food": 171265,
+        "qty": 0.5,
+        "unit": "cup"
+      },
+      {
+        "food": 170919,
+        "qty": 0.125,
+        "unit": "tsp ground"
+      }
+    ]
+  },
+  {
+    "id": 810012,
+    "name": "Doodh patti",
+    "category": "Drink · دودھ پتی",
+    "servings": 2,
+    "yieldGrams": 450,
+    "steps": "Simmer strong brewed black tea with milk and ground cardamom. Sweeten and divide into two cups.",
+    "ingredients": [
+      {
+        "food": 173227,
+        "qty": 1,
+        "unit": "cup"
+      },
+      {
+        "food": 171265,
+        "qty": 1,
+        "unit": "cup"
+      },
+      {
+        "food": 169655,
+        "qty": 2,
+        "unit": "tsp"
+      },
+      {
+        "food": 170919,
+        "qty": 0.125,
+        "unit": "tsp ground"
+      }
+    ]
+  },
+  {
+    "id": 810013,
+    "name": "Aloo chana",
+    "category": "Pulses · آلو چنا",
+    "servings": 3,
+    "yieldGrams": 695,
+    "steps": "Soften the onion in oil. Add tomato, turmeric and cumin and cook down. Fold in the boiled chickpeas and potato with water and simmer until thick.",
+    "ingredients": [
+      {
+        "food": 173757,
+        "qty": 2,
+        "unit": "cup"
+      },
+      {
+        "food": 170438,
+        "qty": 1,
+        "unit": "potato"
+      },
+      {
+        "food": 170000,
+        "qty": 0.5,
+        "unit": "medium onion"
+      },
+      {
+        "food": 170457,
+        "qty": 1,
+        "unit": "medium tomato"
+      },
+      {
+        "food": 172231,
+        "qty": 0.5,
+        "unit": "tsp"
+      },
+      {
+        "food": 170923,
+        "qty": 1,
+        "unit": "tsp"
+      },
+      {
+        "food": 171413,
+        "qty": 2,
+        "unit": "tsp"
+      },
+      {
+        "food": 173647,
+        "qty": 100,
+        "unit": "g"
+      }
+    ]
+  },
+  {
+    "id": 810014,
+    "name": "Vegetable khichdi",
+    "category": "Rice · کھچڑی",
+    "servings": 3,
+    "yieldGrams": 890,
+    "steps": "Gently cook diced carrot with cumin and turmeric in oil. Stir in cooked rice, lentils, peas and water. Simmer until soft.",
+    "ingredients": [
+      {
+        "food": 168878,
+        "qty": 2,
+        "unit": "cup"
+      },
+      {
+        "food": 172421,
+        "qty": 1,
+        "unit": "cup"
+      },
+      {
+        "food": 170420,
+        "qty": 0.5,
+        "unit": "cup"
+      },
+      {
+        "food": 170393,
+        "qty": 1,
+        "unit": "medium carrot"
+      },
+      {
+        "food": 173647,
+        "qty": 300,
+        "unit": "g"
+      },
+      {
+        "food": 170923,
+        "qty": 0.5,
+        "unit": "tsp"
+      },
+      {
+        "food": 172231,
+        "qty": 0.25,
+        "unit": "tsp"
+      },
+      {
+        "food": 171413,
+        "qty": 2,
+        "unit": "tsp"
+      }
+    ]
+  },
+  {
+    "id": 810015,
+    "name": "Chicken yogurt wrap",
+    "category": "Lunch",
+    "servings": 2,
+    "yieldGrams": 395,
+    "steps": "Mix shredded cooked chicken, cucumber, pepper and yogurt. Divide between the flatbreads and roll tightly.",
+    "ingredients": [
+      {
+        "food": 171844,
+        "qty": 2,
+        "unit": "chapati"
+      },
+      {
+        "food": 171477,
+        "qty": 1,
+        "unit": "cup chopped"
+      },
+      {
+        "food": 168409,
+        "qty": 60,
+        "unit": "g"
+      },
+      {
+        "food": 171284,
+        "qty": 0.25,
+        "unit": "cup"
+      },
+      {
+        "food": 170931,
+        "qty": 0.25,
+        "unit": "tsp ground"
+      }
+    ]
+  },
+  {
+    "id": 810016,
+    "name": "Banana walnut porridge",
+    "category": "Breakfast",
+    "servings": 1,
+    "yieldGrams": 365,
+    "steps": "Warm the cooked oats with milk. Top with sliced banana, chopped walnuts and cinnamon.",
+    "ingredients": [
+      {
+        "food": 173905,
+        "qty": 1,
+        "unit": "cup"
+      },
+      {
+        "food": 171265,
+        "qty": 0.25,
+        "unit": "cup"
+      },
+      {
+        "food": 173944,
+        "qty": 0.5,
+        "unit": "medium banana"
+      },
+      {
+        "food": 170187,
+        "qty": 5,
+        "unit": "walnut half"
+      },
+      {
+        "food": 171320,
+        "qty": 0.25,
+        "unit": "tsp"
+      }
+    ]
+  },
+  {
+    "id": 810017,
+    "name": "Avocado egg toast",
+    "category": "Breakfast",
+    "servings": 1,
+    "yieldGrams": 160,
+    "steps": "Toast the bread. Mash avocado with lemon juice, spread over the toast and add the sliced boiled egg and black pepper.",
+    "ingredients": [
+      {
+        "food": 172688,
+        "qty": 2,
+        "unit": "slice"
+      },
+      {
+        "food": 171705,
+        "qty": 50,
+        "unit": "g"
+      },
+      {
+        "food": 167747,
+        "qty": 5,
+        "unit": "g"
+      },
+      {
+        "food": 173424,
+        "qty": 1,
+        "unit": "large egg"
+      },
+      {
+        "food": 170931,
+        "qty": 0.125,
+        "unit": "tsp ground"
+      }
+    ]
+  },
+  {
+    "id": 810018,
+    "name": "Hummus",
+    "category": "Dip",
+    "servings": 6,
+    "yieldGrams": 345,
+    "steps": "Blend the cooked chickpeas with ground sesame seeds, garlic, oil and lemon juice. Add the measured water to loosen the dip.",
+    "ingredients": [
+      {
+        "food": 173757,
+        "qty": 1.5,
+        "unit": "cup"
+      },
+      {
+        "food": 170150,
+        "qty": 2,
+        "unit": "tbsp"
+      },
+      {
+        "food": 169230,
+        "qty": 1,
+        "unit": "clove"
+      },
+      {
+        "food": 171413,
+        "qty": 1,
+        "unit": "tbsp"
+      },
+      {
+        "food": 167747,
+        "qty": 1,
+        "unit": "lemon yield"
+      },
+      {
+        "food": 173647,
+        "qty": 25,
+        "unit": "g"
+      }
+    ]
+  },
+  {
+    "id": 810019,
+    "name": "Chickpea quinoa salad",
+    "category": "Salad",
+    "servings": 3,
+    "yieldGrams": 670,
+    "steps": "Toss cooked quinoa and chickpeas with diced tomato and cucumber. Dress with lemon juice, olive oil and mint.",
+    "ingredients": [
+      {
+        "food": 168917,
+        "qty": 1,
+        "unit": "cup"
+      },
+      {
+        "food": 173757,
+        "qty": 1,
+        "unit": "cup"
+      },
+      {
+        "food": 170457,
+        "qty": 1,
+        "unit": "medium tomato"
+      },
+      {
+        "food": 168409,
+        "qty": 0.5,
+        "unit": "cucumber"
+      },
+      {
+        "food": 167747,
+        "qty": 1,
+        "unit": "lemon yield"
+      },
+      {
+        "food": 171413,
+        "qty": 1,
+        "unit": "tbsp"
+      },
+      {
+        "food": 173475,
+        "qty": 10,
+        "unit": "leaf"
+      }
+    ]
+  },
+  {
+    "id": 810020,
+    "name": "Apple yogurt bowl",
+    "category": "Breakfast",
+    "servings": 1,
+    "yieldGrams": 365,
+    "steps": "Slice the apple, fold it into yogurt and scatter chopped almonds and cinnamon on top.",
+    "ingredients": [
+      {
+        "food": 171688,
+        "qty": 1,
+        "unit": "medium apple"
+      },
+      {
+        "food": 171284,
+        "qty": 0.75,
+        "unit": "cup"
+      },
+      {
+        "food": 170567,
+        "qty": 6,
+        "unit": "almond"
+      },
+      {
+        "food": 171320,
+        "qty": 0.25,
+        "unit": "tsp"
+      }
+    ]
+  }
+]

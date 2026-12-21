@@ -345,21 +345,6 @@ footer {
   font-size: 13px;
   padding: 32px 0;
 }
-dialog {
-  padding: 0;
-  width: 580px;
-  max-width: 96vw;
-  max-height: 92dvh;
-  border: 0;
-  border-radius: 22px;
-  color: inherit;
-}
-dialog::backdrop {
-  background: #10291e70;
-}
-body:has(dialog[open]) {
-  overflow: hidden;
-}
 .inside {
   padding: 30px;
 }
@@ -371,12 +356,7 @@ body:has(dialog[open]) {
   border-radius: 50%;
   padding: 0;
 }
-.close {
-  position: sticky;
-  top: 8px;
-  float: right;
-  z-index: 1;
-}
+
 .row {
   display: flex;
   width: 100%;
@@ -822,4 +802,35 @@ td button {
   .tabs:has(.filter) small {
     display: none;
   }
+}
+
+main.reference {
+  max-width: 880px;
+  margin: 24px auto 64px;
+  background: white;
+  border-radius: 24px;
+  padding: clamp(16px,5vw,54px);
+  overflow-wrap:anywhere;
+}
+.reference h1 { font-size:clamp(2rem,5vw,3.6rem); margin:16px 0; line-height:1.1; outline:none }
+.reference p {max-width:68ch;line-height:1.7}
+.reference a { color:#16624d; text-underline-offset:3px }
+.reference :is(details,h3,div) {scroll-margin-top:24px}
+.trail,.indexlinks,.ingredient,.recipefields {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.trail,.ingredient {justify-content:space-between;padding:12px 0;border-bottom:1px solid #dce7df}
+.trail {margin-bottom:24px;padding-top:0}
+.indexlinks {margin:24px 0;gap:6px}
+.indexlinks button {background:#eaf4eb;color:#174b38;border-radius:30px;padding:8px 15px}
+.batch {padding:18px;background:#f6f8f3;border-radius:16px;margin:20px 0}
+.recipefields {align-items:end;margin:12px 0}
+.recipefields label {flex:1 1 135px;min-width:0}
+.reference :is(input,select,textarea) {max-width:100%;min-width:0}
+.reference textarea {display:block;width:100%;padding:12px;font:inherit;border:1px solid #b4c9be;border-radius:12px}
+.tabs {flex-wrap:wrap}
+@media(max-width:600px){
+  .tabs button,.tabs:has(.filter) button {flex:1 1 auto;padding:8px;font-size:14px}
+  .tabs button svg,.tabs:has(.filter) button svg {display:none}
+  .tabs .filter {flex-basis:100%}
+  main.reference {width:100%; margin:8px auto 40px;border-radius:0}
+  .ingredient span {width:100%}
 }

@@ -100,7 +100,7 @@ function Daily({ id }: { id: Topic }) {
   const d = daily(id);
   if (!d)
     return (
-      <details>
+      <details id="section-3">
         <summary>Daily reference</summary>
         <p>
           {id === "fat"
@@ -262,7 +262,7 @@ export function Guide({ id }: { id: Topic }) {
   );
   return (
     <>
-      <h2 id="title">{a.name}</h2>
+      <h1 id="title">{a.name}</h1>
       <small className="scope">
         {tracked(id) ? (
           <>
@@ -274,17 +274,25 @@ export function Guide({ id }: { id: Topic }) {
           </>
         )}
       </small>
+      <div className="indexlinks">
+        {["Handling","Cooking","Health","Daily needs",...(tracked(id)?["Sources"]:[])].map((label,index)=>
+          <button key={label} onClick={()=>{
+            const target = document.getElementById("section-"+index);
+            if (target instanceof HTMLDetailsElement) target.open=true;
+            target?.scrollIntoView();
+          }}>{label}</button>)}
+      </div>
       <p>{a.body}</p>
       {cited("body")}
       <h3>At the table</h3>
       <p>{a.foods}</p>
       {cited("foods")}
-      <details>
+      <details id="section-0">
         <summary>How the body handles it</summary>
         <p>{a.handling}</p>
         {cited("handling")}
       </details>
-      <details>
+      <details id="section-1">
         <summary>Cooking & preparation</summary>
         <p>
           {(
@@ -312,7 +320,7 @@ export function Guide({ id }: { id: Topic }) {
         {tracked(id) && <Spinach id={id} />}
         <Ref url={retention} label="USDA · Retention methods, release 6" />
       </details>
-      <details>
+      <details id="section-2">
         <summary>Low intake, excess & health</summary>
         <h3>Low intake</h3>
         <p>{a.low}</p>
@@ -332,7 +340,7 @@ export function Guide({ id }: { id: Topic }) {
       </small>
       {tracked(id) ? (
         <>
-          <h3>Food sources</h3>
+          <h3 id="section-4">Food sources</h3>
           <p>
             {foods.some((f) => (f.per100[id] ?? 0) > 0)
               ? "Ranked by the portion shown. Select a food to plan it."

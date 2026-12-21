@@ -11,7 +11,7 @@ test("guide to plan, edit, offline reload, delete and restore", async ({
       await page.evaluate(
         () =>
           document.documentElement.scrollWidth <= innerWidth &&
-          [...document.querySelectorAll("dialog")].every(
+          [...document.querySelectorAll(".reference")].every(
             (d) => d.scrollWidth <= d.clientWidth,
           ),
       ),
@@ -19,22 +19,22 @@ test("guide to plan, edit, offline reload, delete and restore", async ({
   await fits();
   await click("Explore vitamin C");
   await page
-    .locator("dialog .row")
+    .locator(".reference .row")
     .filter({ hasText: /^Apple/ })
     .click();
   await fits();
   await page.getByLabel("Measure", { exact: true }).selectOption("small apple");
-  await expect(page.locator("dialog")).toContainText("149 g");
+  await expect(page.locator(".reference")).toContainText("149 g");
   await page
     .getByLabel("Measure", { exact: true })
     .selectOption("medium apple");
   await page.getByLabel("Quantity", { exact: true }).fill("0.5");
-  await expect(page.locator("dialog")).toContainText("91 g");
-  await expect(page.locator("dialog")).toContainText("4.19 mg");
+  await expect(page.locator(".reference")).toContainText("91 g");
+  await expect(page.locator(".reference")).toContainText("4.19 mg");
   await page.getByLabel("Measure", { exact: true }).selectOption("g");
   await expect(page.getByLabel("Quantity", { exact: true })).toHaveValue("91");
-  await page.locator("dialog summary").click();
-  await expect(page.locator("dialog")).toContainText("171688");
+  await page.locator(".reference summary").click();
+  await expect(page.locator(".reference")).toContainText("171688");
   await click("Add to week");
   const c = page.locator("tr").filter({ hasText: "Vitamin C" }).locator("td");
   await expect(c.nth(1)).toHaveText("4.19");
@@ -56,10 +56,10 @@ test("guide to plan, edit, offline reload, delete and restore", async ({
   const downloaded = page.waitForEvent("download");
   await click("Export backup");
   const file = await (await downloaded).path();
-  await click("Close");
+  await click("Back");
   await page.locator(".row").click();
-  page.once("dialog", (d) => d.accept());
   await click("Remove entry");
+  await click("Confirm");
   await expect(page.locator(".row")).toHaveCount(0);
   await click("My data");
   const input = page.getByLabel("Backup file");
@@ -78,14 +78,14 @@ test("find a local name and plan multiple days", async ({ page }) => {
   await page.getByRole("searchbox").fill("akhrot");
   await page.locator(".row").click();
   await page.getByLabel("Quantity", { exact: true }).fill("14");
-  await expect(page.locator("dialog")).toContainText("28.35 g");
+  await expect(page.locator(".reference")).toContainText("28.35 g");
   await page.getByText("Add to week").click();
   await page.locator(".week button[aria-pressed=false]").first().click();
   await page.getByText("Add food").click();
-  await page.getByRole("dialog").getByRole("searchbox").fill("cinnamon");
-  await page.locator("dialog .row").click();
+  await page.locator(".reference").getByRole("searchbox").fill("cinnamon");
+  await page.locator(".reference .row").click();
   await page.getByLabel("Quantity", { exact: true }).fill("0.25");
-  await expect(page.locator("dialog")).toContainText("0.65 g");
+  await expect(page.locator(".reference")).toContainText("0.65 g");
   await page.getByText("Add to week").click();
   const m = page.locator("tr").filter({ hasText: "Magnesium" }).locator("td");
   await expect(m.nth(1)).toHaveText("0.39");
@@ -98,7 +98,7 @@ test("guide filters, adult reference and preparation comparison", async ({
   await page.getByLabel("Nutrient group").selectOption("Vitamin");
   await page.getByRole("searchbox").fill("scurvy");
   await page.locator(".card").click();
-  const panel = page.getByRole("dialog");
+  const panel = page.locator(".reference");
   await panel.getByText("Cooking & preparation").click();
   await expect(
     panel.locator(".compare").getByText("17.64 mg", { exact: true }),
@@ -114,13 +114,13 @@ test("guide filters, adult reference and preparation comparison", async ({
     "href",
     /vitamins.html/,
   );
-  await page.getByLabel("Close", { exact: true }).click();
+  await page.getByLabel("Back", { exact: true }).click();
   await page.getByLabel("Nutrient group").selectOption("Mineral");
   await page.getByRole("searchbox").fill("iodine");
   await page.locator(".card").filter({ hasText: "Iodine" }).first().click();
   await expect(panel.getByText("Reference only")).toBeVisible();
   await expect(panel.locator(".row")).toHaveCount(0);
-  await page.getByLabel("Close", { exact: true }).click();
+  await page.getByLabel("Back", { exact: true }).click();
   await page.locator(".coverage summary").click();
   await expect(page.locator(".coverage tbody tr")).toHaveCount(50);
   expect(
@@ -136,7 +136,7 @@ test("food and weekly totals use expanded USDA quantities", async ({
   await page.getByRole("searchbox").fill("apple");
   await page.locator(".row").first().click();
   await page.getByText("All 39 measures").click();
-  await expect(page.getByRole("dialog").locator(".values>div")).toHaveCount(39);
+  await expect(page.locator(".reference").locator(".values>div")).toHaveCount(39);
   await page.getByText("Add to week").click();
   await page.getByLabel("Nutrient group").selectOption("Other");
   await expect(
@@ -153,7 +153,7 @@ test("compare local staples and select a food", async ({ page }) => {
   await search.fill("chana");
   await page.getByLabel("Compare Boiled chickpeas").click();
   await page.getByRole("button", { name: "Compare (2/2)" }).click();
-  const panel = page.getByRole("dialog");
+  const panel = page.locator(".reference");
   await expect(panel.getByText("68 g", { exact: true })).toBeVisible();
   await panel.getByLabel("Plain chapati quantity").fill("2");
   await expect(panel.getByText("136 g", { exact: true })).toBeVisible();
@@ -175,7 +175,7 @@ test("personal label, original portion history and backup restore", async ({
   const btn = (name: string) => page.getByRole("button", { name, exact: true });
   await page.getByRole("button", { name: /Foods 194/ }).click();
   await btn("New food").click();
-  const panel = page.getByRole("dialog");
+  const panel = page.locator(".reference");
   await panel.getByLabel("Food name").fill("My crackers");
   await panel.getByLabel("One serving").fill("packet");
   await panel.getByLabel("Serving weight (g)").fill("25");
@@ -196,7 +196,7 @@ test("personal label, original portion history and backup restore", async ({
   await panel.getByLabel("Protein (g)").fill("9");
   await btn("Save food").click();
   await expect(panel.getByText("9 g", { exact: true })).toBeVisible();
-  await btn("Close").click();
+  await btn("Back").click();
   await btn("My data").click();
   const down = page.waitForEvent("download");
   await btn("Export backup").click();

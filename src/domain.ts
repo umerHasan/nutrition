@@ -2,11 +2,14 @@ import { Decimal } from "decimal.js";
 import { z } from "zod";
 import data from "./foods.json" with { type: "json" };
 import catalog from "./catalog.json" with { type: "json" };
+import rawDishes from "./dishes.json" with { type: "json" };
+import { ratesFor, methods } from "./retention.ts";
 export const { keys } = data;
 export type Food = Omit<(typeof data.foods)[number], "per100"> & {
   group?: string;
   per100: Partial<Record<Key, number>>;
   label?: Label;
+  recipe?: Recipe;
 };
 export const foods: Food[] = [...data.foods, ...catalog];
 const baseGroups = [
@@ -39,7 +42,19 @@ export const occasions = [
   "Other",
 ] as const;
 const text = z.string().trim().min(1).max(80);
+const recipeSchema = z.strictObject({
+  category: z.string().max(80),
+  steps: z.string().max(4000),
+  yieldGrams: z.number().positive().max(100000),
+  servings: z.int().positive().max(1000),
+  ingredients: z.array(z.strictObject({
+    food: z.int(), unit: z.string().min(1), qty: z.number().positive().max(1e6),
+    method: z.int().min(0).max(methods.length - 1).optional(),
+  })).min(1).max(80),
+});
+export type Recipe = z.infer<typeof recipeSchema>;
 export const labelSchema = z.strictObject({
+  recipe: recipeSchema.optional(),
   id: z.int().negative(),
   name: text,
   brand: z.string().trim().max(80),
@@ -59,7 +74,8 @@ export function fromLabel(label: Label): Food {
   return {
     id,
     name,
-    group: "My foods",
+    recipe: label.recipe,
+    group: label.recipe ? "Dishes" : "My foods",
     description: brand || "Personal food",
     aliases: brand,
     units: [{ pid: 0, label: unit, grams, count: 1 }],
@@ -231,6 +247,7 @@ export const planSchema = z
     const linked = p.eaten.flatMap((e) => (e.planId ? [e.planId] : []));
     return (
       ids.size === p.labels.length &&
+      p.labels.every(l => validRecipe(l, p.labels)) &&
       unique(all.map((e) => e.id)) &&
       unique(p.complete) &&
       unique(p.eatenComplete) &&
@@ -321,3 +338,43 @@ export function report(p: Plan, days: string[], key: Key) {
     confirmedZero: done.length > 0 && !entries.length,
   };
 }
+
+export function recipeLabel(name: string, input: Recipe, labels: Label[]): Label {
+  const recipe = recipeSchema.parse(input);
+  const rows = recipe.ingredients.map(i => {
+    const f = foodFor(i.food, labels);
+    if (!f || f.recipe || (i.method !== undefined && f.id !== 168462))
+      throw new Error("Unsupported ingredient or preparation");
+    return { f, g: grams(f, i.unit, i.qty), method: i.method };
+  });
+  const values: Label["values"] = {};
+  for (const k of nutrients) {
+    if (rows.some(({f}) => f.per100[k] === undefined)) continue;
+    const sum = rows.reduce((total, {f, g, method}) => {
+      const percent = method === undefined ? 100 : ratesFor(k)?.[method] ?? 100;
+      return total.add(amount(f, k, g).mul(percent).div(100));
+    }, new Decimal(0));
+    values[k] = sum.div(recipe.servings).toNumber();
+  }
+  return labelSchema.parse({
+    name, id: -1, recipe, unit: "serving", archived: false,
+    brand: recipe.category, date: localDate(), source: "Ingredient estimate",
+    grams: recipe.yieldGrams / recipe.servings, basis: "serving", values
+  });
+}
+
+function validRecipe(l: Label, labels: Label[]) {
+  if (!l.recipe) return true;
+  try {
+    const expected = recipeLabel(l.name, l.recipe, labels);
+    return l.unit === expected.unit && l.basis === expected.basis &&
+      l.grams === expected.grams && nutrients.every(k => l.values[k] === expected.values[k]);
+  } catch { return false; }
+}
+
+export const dishes: Food[] = rawDishes.map(({id, name, ...r}) => {
+  const f = { ...fromLabel(recipeLabel(name, r, [])), id, label: undefined };
+  if (builtins.has(id)) throw new Error("Duplicate dish ID");
+  builtins.set(id, f);
+  return f;
+});

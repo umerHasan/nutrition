@@ -1,6 +1,6 @@
 import type { Key } from "./domain.ts";
 // USDA Release 6, printed table for greens, PDF page 10. Percent of the
-// original batch remaining, in code order below. Never applied to food logs.
+// original batch remaining, in code order below. Recipe calculations apply these only to selected raw spinach methods.
 export const methods = [
   [3001, "Bake"],
   [3004, "Boil in little water, drain"],
